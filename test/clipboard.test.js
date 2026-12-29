@@ -8,7 +8,7 @@ import {
   glyphIdentifiers,
   renameTakenIdentifiers,
 } from "../src/clipboard.js";
-import { STROKE_KEY } from "../src/stroke-data.js";
+import { BUILT_KEY, STROKE_KEY } from "../src/stroke-data.js";
 import { fakePath, fakePositionedGlyph } from "./fakes.js";
 import { on } from "./helpers.js";
 
@@ -85,6 +85,25 @@ test("pasted points whose identifiers are taken get new ones, the same in every 
     contours: [{ points: [withAttrs(on(0, 0), { identifier: "q" })], isClosed: false }],
   });
   assert.deepEqual([...glyphIdentifiers(varGlyph)], ["q"]);
+});
+
+test("the identifiers of the centerlines a glyph was built from are taken too", () => {
+  const contour = (identifier) => ({
+    points: [withAttrs(on(0, 0), { identifier }), on(100, 0)],
+    isClosed: false,
+  });
+  const { varGlyph } = fakePositionedGlyph({
+    contours: [contour("drawn")],
+    glyphCustomData: {
+      [BUILT_KEY]: {
+        layer0: { contours: [contour("kept")], outlines: { count: 1 } },
+      },
+    },
+  });
+  assert.deepEqual([...glyphIdentifiers(varGlyph.glyph)].sort(), ["drawn", "kept"]);
+  const pasted = [{ glyph: { path: fakePath([contour("kept")]) } }];
+  const [renamed] = renameTakenIdentifiers(pasted, glyphIdentifiers(varGlyph.glyph));
+  assert.notEqual(renamed.glyph.path.pointAttributes[0].identifier, "kept");
 });
 
 test("pasted values go to the sources of the glyph pasted into, and the attribute goes", () => {

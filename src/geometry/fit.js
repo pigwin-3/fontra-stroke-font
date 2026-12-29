@@ -8,11 +8,14 @@
 // points of their pieces gives the pieces of the interpolated curve. That
 // keeps the stroked outlines of different sources interpolating well.
 
-import { add, distance, pointAt, scale, sub } from "./bezier.js";
+import { add, distance, length, pointAt, scale, sub } from "./bezier.js";
 
 const SAMPLES = 8;
 // Step for the derivative, relative to the length of the piece
 const DERIVATIVE_STEP = 1e-4;
+// A handle longer than this, relative to the way along the piece, is cut to the
+// length of the way: no even curve has one
+const LONGEST_HANDLE = 1.5;
 
 /**
  * @param {(t: number) => {x: number, y: number}} curve
@@ -24,8 +27,13 @@ const DERIVATIVE_STEP = 1e-4;
  */
 export function hermitePiece(curve, a, b) {
   const span = b - a;
-  const p0 = curve(a);
-  const p3 = curve(b);
+  const samples = [curve(a)];
+  for (let j = 1; j < SAMPLES; j++) {
+    samples.push(curve(a + span * (j / SAMPLES)));
+  }
+  samples.push(curve(b));
+  const p0 = samples[0];
+  const p3 = samples[SAMPLES];
   // One-sided derivatives, measured inside the piece: the curve may turn a
   // corner at a or b
   const step = span * DERIVATIVE_STEP;
@@ -37,12 +45,21 @@ export function hermitePiece(curve, a, b) {
     add(add(scale(p3, 3), scale(curve(b - step), -4)), curve(b - 2 * step)),
     1 / (2 * step)
   );
-  const points = [p0, add(p0, scale(d0, span / 3)), sub(p3, scale(d3, span / 3)), p3];
+  // Where a centerline turns back in one point (a cusp), its edges jump to the
+  // other side, and a handle along that jump would be thousands of units long
+  let way = 0;
+  for (let j = 1; j <= SAMPLES; j++) {
+    way += distance(samples[j - 1], samples[j]);
+  }
+  const handle = (derivative) => {
+    const v = scale(derivative, span / 3);
+    return length(v) > LONGEST_HANDLE * way ? scale(v, way / length(v)) : v;
+  };
+  const points = [p0, add(p0, handle(d0)), sub(p3, handle(d3)), p3];
   const cubic = { type: "cubic", points };
   let error = 0;
   for (let j = 1; j < SAMPLES; j++) {
-    const u = j / SAMPLES;
-    error = Math.max(error, distance(pointAt(cubic, u), curve(a + span * u)));
+    error = Math.max(error, distance(pointAt(cubic, j / SAMPLES), samples[j]));
   }
   return { points, error };
 }

@@ -211,6 +211,20 @@ test("a rectangular nib covers its sweep, without holes, where its corner change
   }
 });
 
+test("a curve that turns back in one point has no spike there", () => {
+  const cusp = openContour(on(0, 0), off(100, 180), off(0, 180), on(100, 0));
+  for (const shape of ["ellipse", "rect"]) {
+    for (const angle of [0, 30, 100]) {
+      const { contours } = strokeNibContour(cusp, nib({ shape, angle }));
+      const { xMin, yMin, xMax, yMax } = bounds(contours);
+      // The nib reaches at most half its diagonal beyond the centerline
+      const reach = Math.hypot(120, 30) / 2 + 1;
+      assert.ok(xMin >= -reach && xMax <= 100 + reach, `${shape} ${angle}`);
+      assert.ok(yMin >= -reach && yMax <= 135 + reach, `${shape} ${angle}`);
+    }
+  }
+});
+
 test("loops are covered by both nibs", () => {
   const square = loop(on(0, 0), on(300, 0), on(300, 300), on(0, 300));
   for (const contour of [circle(200), square]) {

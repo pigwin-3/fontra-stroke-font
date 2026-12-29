@@ -293,6 +293,39 @@ test("a round stroke covers exactly the points within half the width", () => {
   assert.ok(inside > 200);
 });
 
+test("a very tight bend is round outside and has no spikes", () => {
+  // The handles cross almost as far as they can: the centerline turns back
+  // within a few units
+  const contour = openContour(on(0, 0), off(97, 180), off(3, 180), on(100, 0));
+  const { contours } = strokeOffsetContour(
+    contour,
+    style({ width: 120, cap: "round", join: "round" })
+  );
+  const centerline = sampleCenterline(contour, 1000);
+  for (let x = -120; x <= 220; x += 5) {
+    for (let y = -90; y <= 280; y += 5) {
+      const d = distanceToSamples({ x, y }, centerline);
+      if (d < 60 - 1) {
+        assert.notEqual(winding({ x, y }, contours), 0, `hole at ${x}, ${y}`);
+      } else if (d > 60 + 1) {
+        assert.equal(winding({ x, y }, contours), 0, `filled outside at ${x}, ${y}`);
+      }
+    }
+  }
+});
+
+test("a curve that turns back in one point has no spike there", () => {
+  // The handles cross exactly as far as they can
+  const contour = openContour(on(0, 0), off(100, 180), off(0, 180), on(100, 0));
+  for (const width of [40, 120]) {
+    const { contours } = strokeOffsetContour(contour, style({ width }));
+    const centerline = sampleCenterline(contour, 400);
+    for (const point of contours.flatMap((c) => flattenContour(c))) {
+      assert.ok(distanceToSamples(point, centerline) <= width / 2 + 1);
+    }
+  }
+});
+
 test("no holes inside sharp miter and bevel strokes", () => {
   const contour = openContour(
     on(0, 0),

@@ -10,6 +10,14 @@
 //       "defaults": { ...values for the whole source },
 //       "points": { "<point identifier>": { ...values for one on-curve point } } } }
 //
+// Glyph customData of a glyph whose strokes were built into outlines (see
+// build.js), which keeps what they were built from, per layer:
+//   { "xyz.dg4.stroke.built": { "<layer name>": {
+//       "contours": [ ...the contours before building, as in Fontra's own files ],
+//       "outlines": { "count", "x", "y", "shape" } } } }
+// outlines describes what was built: how many contours, where their first
+// point was, and a number that stands for their shape.
+//
 // Values of the offset method: width (or left / right), cap, join, miterLimit.
 // Values of the nib method: major, minor, angle; on points, also angleBase.
 // Both methods: cornerRadius.
@@ -31,6 +39,7 @@
 // phases do not need to migrate data.
 
 export const STROKE_KEY = "xyz.dg4.stroke";
+export const BUILT_KEY = "xyz.dg4.stroke.built";
 
 export const STROKE_TYPES = Object.freeze(["offset", "nib"]);
 export const NIB_SHAPES = Object.freeze(["ellipse", "rect"]);
@@ -121,6 +130,43 @@ export function setGlyphStroke(glyphCustomData, type, shape) {
     stored.shape = nibShape;
   }
   return glyphCustomData;
+}
+
+/**
+ * What the strokes of a glyph were built from (see the top of this file).
+ * @param {object} glyphCustomData customData of the variable glyph
+ * @returns {{[layerName: string]: {contours: object[], outlines: object}}
+ *   |undefined} undefined when they were not built
+ */
+export function getBuilt(glyphCustomData) {
+  const isValid = (kept) =>
+    Array.isArray(kept?.contours) &&
+    kept.contours.every((contour) => Array.isArray(contour?.points)) &&
+    Number.isInteger(kept.outlines?.count);
+  const layers = Object.entries(asObject(glyphCustomData?.[BUILT_KEY])).filter(
+    ([, kept]) => isValid(kept)
+  );
+  return layers.length ? Object.fromEntries(layers) : undefined;
+}
+
+/**
+ * Note what the strokes of a glyph were built from, or with undefined that
+ * they are not built, in place.
+ */
+export function setBuilt(glyphCustomData, built) {
+  if (built) {
+    glyphCustomData[BUILT_KEY] = built;
+  } else if (glyphCustomData[BUILT_KEY] !== undefined) {
+    delete glyphCustomData[BUILT_KEY];
+  }
+}
+
+/** The identifiers of the points that a glyph was built from. */
+export function keptIdentifiers(glyphCustomData) {
+  return Object.values(getBuilt(glyphCustomData) ?? {})
+    .flatMap(({ contours }) => contours.flatMap(({ points }) => points))
+    .map((point) => point?.attrs?.identifier)
+    .filter((identifier) => typeof identifier === "string");
 }
 
 /**

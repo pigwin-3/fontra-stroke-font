@@ -2,6 +2,24 @@
 
 Each section can be pasted as the notes of the matching GitHub release.
 
+## Unreleased
+
+Strokes can now be turned into outlines in Fontra itself, with one button. Building a font no longer needs Node.js or the command line.
+
+### Added
+
+- **Build outlines** in the panel: **Build this glyph** and **Build all glyphs** replace the centerlines with the outlines of their strokes, in all sources, so that the font can be exported from Fontra as it is. Each stroke becomes one closed outline (a loop two: its outer edge and its hole) with the same points in every source, instead of a band with separate caps and joins. Strokes that cross stay separate outlines
+- **Back to centerlines** and **All back to centerlines** bring the centerlines back, exactly as they were. The font keeps them, with their points and values, so a built glyph can also be built again after a change of its widths or nib
+- Outlines that were changed by hand after building are only replaced after a question. Locked glyphs, and glyphs whose sources will not interpolate, are listed after building. Each glyph is one undo step
+
+### Changed
+
+- The command-line tool is still there for automated builds. It copies glyphs that were built in the editor as they are
+
+### Fixed
+
+- Around a very tight bend, the stroke could have spikes or a part missing. A curve that turned back in one point could even get a spike hundreds of thousands of units long. This was so in the preview and in the outlines of the command-line tool
+
 ## 0.3.1
 
 The README is now a short guide for users: install, a quick start, widths, nibs and building fonts. The details moved to `docs/` (building fonts, data format, how it works) and `CONTRIBUTING.md`. The plugin itself is the same as in 0.3.0.

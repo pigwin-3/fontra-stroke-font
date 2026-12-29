@@ -41,4 +41,31 @@ The width method's `defaults` and `points` (`width`, `left`, `right`, `join`, `m
 
 Between sources, points are matched by their index in the glyph's path, not by identifier, since each source's layer has identifiers of its own; so per-point values are only interpolated between sources with the same points.
 
-When Fontra saves a designspace and UFOs, the glyph's `customData` goes to the lib of the glyph in the default source (`xyz.fontra.customData`), and each source's `customData` to the lib of the glyph in that source's layer (`xyz.fontra.glyph.source.customData`). Point identifiers are kept in UFOs; other point attributes are not, which is why per-point values are keyed by identifier.
+## Built glyphs
+
+When the strokes of a glyph are built into outlines in the editor, the glyph's `customData` keeps what they were built from, under a key of its own, for the layer of each source:
+
+```json
+{
+  "xyz.dg4.stroke.built": {
+    "<layer name>": {
+      "contours": [
+        {
+          "points": [
+            { "x": 100, "y": 0, "attrs": { "identifier": "<point identifier>" } },
+            { "x": 100, "y": 500 }
+          ],
+          "isClosed": false
+        }
+      ],
+      "outlines": { "count": 1, "x": 60, "y": 0, "shape": "1f2e3d4c" }
+    }
+  }
+}
+```
+
+`contours` are all contours that the layer had before building, in the form of Fontra's own files. Their points keep their identifiers, so the values in `xyz.dg4.stroke` still belong to them. `outlines` describes what was built: how many contours, the first point of the first one, and a hash of their shape. It tells whether the outlines were changed by hand since, and how far they were moved; the contours after the first `count` were drawn later. The key is removed when the glyph goes back to its centerlines.
+
+## In files
+
+When Fontra saves a designspace and UFOs, the glyph's `customData` goes to the lib of the glyph in the default source (`xyz.fontra.customData`), and each source's `customData` to the lib of the glyph in that source's layer (`xyz.fontra.glyph.source.customData`). Point identifiers are kept in UFOs; other point attributes are not, which is why per-point values are keyed by identifier. RoboCJK projects keep the glyph's `customData` but not that of the sources, so the values are lost there.

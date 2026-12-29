@@ -1,7 +1,9 @@
 // The sidebar panel: preview visibility, the stroke method of the glyph, the
-// stroke values of the source being edited, and the values of the selected
-// points.
+// stroke values of the source being edited, the values of the selected points,
+// and building the strokes into outlines.
 
+import { isBuilt } from "./build.js";
+import { StrokeBuilder, describeReport } from "./builder.js";
 import { describeStrokeSource } from "./current-source.js";
 import {
   CLEARED_POINT_VALUES,
@@ -133,6 +135,15 @@ const styles = `
   button:disabled {
     opacity: 0.5;
   }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    align-items: center;
+  }
+  .progress {
+    font-variant-numeric: tabular-nums;
+  }
   [hidden] {
     display: none !important;
   }
@@ -152,8 +163,15 @@ export function definePanelElement() {
       this.editor = editor;
       this.sceneController = editor.sceneController;
       this.settings = settings;
+      this.builder = new StrokeBuilder(editor);
       this._state = null;
       this._pointState = null;
+      this._isBuilt = false;
+      // While building, and for a run over all glyphs also what stops it
+      this._isBuilding = false;
+      this._stopBuilding = null;
+      // The glyph that the shown report is about, if it is about one
+      this._reportedGlyph = undefined;
       this.attachShadow({ mode: "open" });
       this._render();
 
@@ -163,7 +181,13 @@ export function definePanelElement() {
         ["selectedGlyphName", "selectedGlyph", "positionedLines", "selection"],
         scheduleUpdate
       );
-      this.sceneController.addCurrentGlyphChangeListener?.(scheduleUpdate);
+      this.sceneController.addCurrentGlyphChangeListener?.(() => {
+        if (this._reportedGlyph && !this._isBuilding) {
+          // What the report says may not be so any more
+          this._showReport([]);
+        }
+        scheduleUpdate();
+      });
       this.update();
     }
 
@@ -199,8 +223,10 @@ export function definePanelElement() {
             this.sceneController.selection
           )
         : null;
+      this._isBuilt = isBuilt(positionedGlyph?.varGlyph);
       this._syncValues();
       this._syncPointValues();
+      this._syncBuild();
     }
 
     _render() {
@@ -289,6 +315,30 @@ export function definePanelElement() {
         )
       );
 
+      this._builtNote = el("div", { class: "note" });
+      const buildButton = (action, allGlyphs, label) =>
+        el(
+          "button",
+          { type: "button", onclick: () => this._build(action, { allGlyphs }) },
+          t(label)
+        );
+      this._buildButton = buildButton("build", false, "build.glyph");
+      this._restoreButton = buildButton("restore", false, "build.restoreGlyph");
+      this._buildAllButton = buildButton("build", true, "build.font");
+      this._restoreAllButton = buildButton("restore", true, "build.restoreFont");
+      this._progress = el("span", { class: "progress" });
+      this._progressRow = el(
+        "div",
+        { class: "buttons" },
+        el(
+          "button",
+          { type: "button", onclick: () => this._stopBuilding?.abort() },
+          t("build.stop")
+        ),
+        this._progress
+      );
+      this._report = el("div", { class: "group", role: "status" });
+
       const panel = el(
         "div",
         { class: "panel" },
@@ -319,12 +369,21 @@ export function definePanelElement() {
         this._nibPointFields,
         this._clearButton,
         el("hr"),
+        el("div", { class: "source" }, t("build.title")),
+        el("div", { class: "hint" }, t("build.hint")),
+        this._builtNote,
+        el("div", { class: "buttons" }, this._buildButton, this._restoreButton),
+        el("div", { class: "buttons" }, this._buildAllButton, this._restoreAllButton),
+        this._progressRow,
+        this._report,
+        el("hr"),
         el("div", { class: "hint" }, t("panel.hint"))
       );
       root.appendChild(panel);
       this._syncSettings();
       this._syncValues();
       this._syncPointValues();
+      this._syncBuild();
     }
 
     _checkbox(key, label) {
@@ -527,6 +586,78 @@ export function definePanelElement() {
                 : "";
         }
         input.disabled = !editable;
+      }
+    }
+
+    _syncBuild() {
+      if (!this._report) {
+        return;
+      }
+      const isDisabled = this._isBuilding || this.builder.isReadOnly;
+      this._builtNote.textContent = this._isBuilt ? t("build.isBuilt") : "";
+      this._buildButton.disabled = isDisabled || !this._state;
+      this._restoreButton.disabled = isDisabled || !this._isBuilt;
+      this._buildAllButton.disabled = isDisabled;
+      this._restoreAllButton.disabled = isDisabled;
+      this._progressRow.hidden = !this._stopBuilding;
+      if (this._reportedGlyph && this._reportedGlyph !== this._state?.glyphName) {
+        this._showReport([]);
+      }
+      this._report.hidden = !this._report.childElementCount;
+    }
+
+    _showReport(lines, glyphName) {
+      this._report.replaceChildren(
+        ...lines.map((line) => el("div", { class: "note" }, line))
+      );
+      this._reportedGlyph = glyphName;
+    }
+
+    // Build the strokes of the glyph or of all glyphs, or go back to their
+    // centerlines. Outlines that were changed by hand are only replaced when
+    // asked to, for one glyph.
+    async _build(action, { allGlyphs = false, replaceEdited = false } = {}) {
+      const glyphName = this._state?.glyphName;
+      if (this._isBuilding || (!allGlyphs && !glyphName)) {
+        return;
+      }
+      this._isBuilding = true;
+      this._stopBuilding = allGlyphs ? new AbortController() : null;
+      this._showReport([]);
+      this._syncBuild();
+      try {
+        const report = await this.builder.run(
+          action,
+          allGlyphs ? this.builder.glyphNames : [glyphName],
+          {
+            replaceEdited,
+            onProgress: (count, total) => {
+              this._progress.textContent = t("build.progress", count + 1, total);
+            },
+            signal: this._stopBuilding?.signal,
+          }
+        );
+        // Fontra tells about the change a moment later (see the constructor)
+        await new Promise((resolve) => setTimeout(resolve));
+        this._showReport(
+          describeReport(action, report),
+          allGlyphs ? undefined : glyphName
+        );
+        if (!allGlyphs && report.edited.length) {
+          const button = el(
+            "button",
+            {
+              type: "button",
+              onclick: () => this._build(action, { replaceEdited: true }),
+            },
+            t("build.replace")
+          );
+          this._report.append(el("div", { class: "buttons" }, button));
+        }
+      } finally {
+        this._isBuilding = false;
+        this._stopBuilding = null;
+        this.update();
       }
     }
 

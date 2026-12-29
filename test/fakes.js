@@ -1,42 +1,69 @@
 // Minimal stand-ins for the Fontra objects the plugin reads.
 
 /** A path with the parts of Fontra's VarPackedPath that the plugin uses. */
-export function fakePath(contours) {
-  let endPoint = -1;
-  return {
-    numContours: contours.length,
-    contourInfo: contours.map((c) => {
+class FakePath {
+  constructor(contours) {
+    let endPoint = -1;
+    this.contourInfo = contours.map((c) => {
       endPoint += c.points.length;
       return { isClosed: c.isClosed, endPoint };
-    }),
-    coordinates: contours.flatMap((c) => c.points.flatMap((p) => [p.x, p.y])),
+    });
+    const points = contours.flatMap((c) => c.points);
+    this.coordinates = points.flatMap((p) => [p.x, p.y]);
     // As VarPackedPath: 0 on-curve, 1 quadratic, 2 cubic, 8 smooth flag
-    pointTypes: contours.flatMap((c) =>
-      c.points.map((p) =>
-        p.type === "cubic" ? 2 : p.type === "quad" ? 1 : p.smooth ? 8 : 0
-      )
-    ),
-    pointAttributes: contours.some((c) => c.points.some((p) => p.attrs))
-      ? contours.flatMap((c) => c.points.map((p) => p.attrs ?? null))
-      : null,
-    drawContourToPath2d(path2d, index) {
-      const [first, ...rest] = contours[index].points;
-      path2d.moveTo(first.x, first.y);
-      for (const p of rest) {
-        path2d.lineTo(p.x, p.y);
+    this.pointTypes = points.map((p) =>
+      p.type === "cubic" ? 2 : p.type === "quad" ? 1 : p.smooth ? 8 : 0
+    );
+    this.pointAttributes = points.some((p) => p.attrs)
+      ? points.map((p) => p.attrs ?? null)
+      : null;
+  }
+
+  static fromUnpackedContours(contours) {
+    return new FakePath(contours);
+  }
+
+  get numContours() {
+    return this.contourInfo.length;
+  }
+
+  // Bound, so that a test can put another in its place and still call it
+  getUnpackedContour = (index) => {
+    const { isClosed, endPoint } = this.contourInfo[index];
+    const points = [];
+    for (
+      let i = (this.contourInfo[index - 1]?.endPoint ?? -1) + 1;
+      i <= endPoint;
+      i++
+    ) {
+      const point = { x: this.coordinates[2 * i], y: this.coordinates[2 * i + 1] };
+      const type = this.pointTypes[i];
+      if (type === 8) {
+        point.smooth = true;
+      } else if (type) {
+        point.type = type === 2 ? "cubic" : "quad";
       }
-      path2d.closePath();
-    },
-    getUnpackedContour(index) {
-      const c = contours[index];
-      return {
-        points: c.points.map((p) =>
-          p.attrs ? { ...p, attrs: { ...p.attrs } } : { ...p }
-        ),
-        isClosed: c.isClosed,
-      };
-    },
+      const attrs = this.pointAttributes?.[i];
+      if (attrs) {
+        point.attrs = attrs;
+      }
+      points.push(point);
+    }
+    return { points, isClosed };
   };
+
+  drawContourToPath2d(path2d, index) {
+    const [first, ...rest] = this.getUnpackedContour(index).points;
+    path2d.moveTo(first.x, first.y);
+    for (const p of rest) {
+      path2d.lineTo(p.x, p.y);
+    }
+    path2d.closePath();
+  }
+}
+
+export function fakePath(contours) {
+  return FakePath.fromUnpackedContours(contours);
 }
 
 /**

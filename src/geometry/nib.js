@@ -61,6 +61,7 @@ import {
   add,
   cross,
   derivativeAt,
+  distance,
   dot,
   endTangent,
   isDegenerateSegment,
@@ -76,8 +77,14 @@ import {
 import { centerlineSegments } from "./centerline.js";
 import { fitCurve, fitCurveSplitting } from "./fit.js";
 import { DEFAULT_TOLERANCE, MAX_SUBDIVISIONS } from "./offset.js";
-import { circleContour, polygonContour } from "./shapes.js";
-import { innerBreaks, mergeBreaks, sweepContour, validBreaks } from "./sweep.js";
+import { arcPieces, circleContour, linePieces, polygonContour } from "./shapes.js";
+import {
+  innerBreaks,
+  mergeBreaks,
+  reversePieces,
+  sweepContour,
+  validBreaks,
+} from "./sweep.js";
 import {
   evoluteCusps,
   findZones,
@@ -95,6 +102,8 @@ export const MIN_ELLIPSE_AXIS = 1;
 
 // Parameters closer than this to a change of corner count as on it
 const SAME_SIGN = 1e-9;
+// A point this close to a nib's outline is on it (relative to the nib's size)
+const ON_NIB = 1e-6;
 
 /**
  * Stroke a centerline with a nib.
@@ -126,6 +135,7 @@ export function strokeNibContour(contour, style, options = {}) {
   };
   const shapeAt = (point, nib) =>
     isRect ? rectContour(point, nib) : ellipseContour(point, nib);
+  const nibEdge = isRect ? rectNibEdge : ellipseNibEdge;
 
   const method = {
     isEmpty: !(profile.max.major > 0 || profile.max.minor > 0),
@@ -147,6 +157,54 @@ export function strokeNibContour(contour, style, options = {}) {
         shapeAt(first.segment.points[0], nibAt(first.index, first.t0)),
         shapeAt(last.segment.points.at(-1), nibAt(last.index, last.t1)),
       ];
+    },
+    corner(previous, current) {
+      const point = pointAt(current.segment, current.t0);
+      // On the outer side the edge goes on forwards, on the inner side it
+      // jumps back
+      const right = [previous.right.at(-1).points.at(-1), current.right[0].points[0]];
+      const left = [previous.left.at(-1).points.at(-1), current.left[0].points[0]];
+      const forwards = add(previous.endTangent, current.startTangent);
+      const jump = dot(sub(right[1], right[0]), forwards);
+      const turnsRight =
+        Math.abs(jump) > EPSILON
+          ? jump < 0
+          : cross(previous.endTangent, current.startTangent) < 0;
+      const around = nibEdge(
+        point,
+        nibAt(current.index, current.t0),
+        ...(turnsRight ? left.toReversed() : right),
+        ...(turnsRight
+          ? [current.corner, previous.corner]
+          : [opposite(previous.corner), opposite(current.corner)])
+      );
+      return (
+        around && {
+          point,
+          outer: turnsRight ? "left" : "right",
+          around: turnsRight ? reversePieces(around) : around,
+        }
+      );
+    },
+    cap(part, atEnd) {
+      const { left, right, corner } = part;
+      return atEnd
+        ? nibEdge(
+            part.segment.points.at(-1),
+            nibAt(part.index, part.t1),
+            right.at(-1).points.at(-1),
+            left.at(-1).points.at(-1),
+            opposite(corner),
+            corner
+          )
+        : nibEdge(
+            part.segment.points[0],
+            nibAt(part.index, part.t0),
+            left[0].points[0],
+            right[0].points[0],
+            corner,
+            opposite(corner)
+          );
     },
     dotShapes(pointIndex) {
       const point = contour.points[pointIndex];
@@ -444,14 +502,71 @@ export function ellipseContour(center, nib) {
 
 /** The rectangle, counter-clockwise. A flat nib gives a contour without area. */
 export function rectContour(center, nib) {
-  return polygonContour(
-    [
-      { x: 1, y: -1 },
-      { x: 1, y: 1 },
-      { x: -1, y: 1 },
-      { x: -1, y: -1 },
-    ].map((p) => add(center, fromNib(nib, p)))
-  );
+  return polygonContour(RECT_CORNERS.map((p) => add(center, fromNib(nib, p))));
+}
+
+// The corners of a rectangular nib in its own coordinates, counter-clockwise
+const RECT_CORNERS = Object.freeze([
+  { x: 1, y: -1 },
+  { x: 1, y: 1 },
+  { x: -1, y: 1 },
+  { x: -1, y: -1 },
+]);
+
+function opposite(corner) {
+  return corner && scale(corner, -1);
+}
+
+/**
+ * The outline of a nib, counter-clockwise between the ends of two edges, for
+ * the outside of a corner or an end of a whole outline (see whole.js); null
+ * when an edge ends at the center.
+ * @param {{x: number, y: number}} center
+ * @param {{x: number, y: number}} from
+ * @param {{x: number, y: number}} to
+ */
+function ellipseNibEdge(center, nib, from, to) {
+  // An edge that twists does not reach the nib: the point beyond it
+  const [start, stop] = [from, to].map((p) => normalize(toNib(nib, sub(p, center))));
+  if (!start || !stop) {
+    return null;
+  }
+  const turned = Math.atan2(cross(start, stop), dot(start, stop));
+  // A hair less than nothing is nothing, not a whole turn
+  const angle = turned < -1e-3 ? turned + 2 * Math.PI : Math.max(0, turned);
+  return arcPieces({ x: 0, y: 0 }, start, stop, angle).map((piece) => ({
+    type: piece.type,
+    points: piece.points.map((p) => add(center, fromNib(nib, p))),
+  }));
+}
+
+/**
+ * As ellipseNibEdge(), along the sides of a rectangular nib; null when an edge
+ * does not end at a corner of it.
+ * @param {{x: number, y: number}} fromCorner the corner of the nib that from is
+ *   thought to be on, in the nib's own coordinates; it tells the corners of a
+ *   flat nib apart, which are in the same place
+ * @param {{x: number, y: number}} toCorner that of to
+ */
+function rectNibEdge(center, nib, from, to, fromCorner, toCorner) {
+  const places = RECT_CORNERS.map((corner) => add(center, fromNib(nib, corner)));
+  const cornerAt = (point, likely) => {
+    const isAt = (i) => distance(places[i], point) <= ON_NIB * (nib.a + nib.b);
+    const first = RECT_CORNERS.findIndex(
+      (corner) => corner.x === likely.x && corner.y === likely.y
+    );
+    return isAt(first) ? first : places.findIndex((place, i) => isAt(i));
+  };
+  const start = cornerAt(from, fromCorner);
+  const stop = cornerAt(to, toCorner);
+  if (start < 0 || stop < 0) {
+    return null;
+  }
+  const points = [places[start]];
+  for (let i = start; i !== stop; i = (i + 1) % 4) {
+    points.push(places[(i + 1) % 4]);
+  }
+  return linePieces(points);
 }
 
 // --- Elliptical nib -----------------------------------------------------------
@@ -763,7 +878,7 @@ function rectSegment(segment, index, nibAt, forcedLayout, fitOptions) {
     const t1 = bounds[i + 1];
     const middle = (t0 + t1) / 2;
     const corner = rectCorner(nibAt(middle), tangentAt(segment, middle));
-    const part = { t0, t1, cut: i > 0 };
+    const part = { t0, t1, cut: i > 0, corner };
     for (const side of ["left", "right"]) {
       const v = side === "left" ? corner : scale(corner, -1);
       const edge = (t) => add(pointAt(segment, t), fromNib(nibAt(t), v));

@@ -35,9 +35,16 @@ import {
   tangentAt,
 } from "./bezier.js";
 import { centerlineSegments } from "./centerline.js";
-import { fitCurve } from "./fit.js";
-import { circleContour, offCurve, onCurve, polygonContour } from "./shapes.js";
-import { innerBreaks, sweepContour, validBreaks } from "./sweep.js";
+import { fitCurve, fitCurveSplitting } from "./fit.js";
+import {
+  arcPieces,
+  circleContour,
+  linePieces,
+  offCurve,
+  onCurve,
+  polygonContour,
+} from "./shapes.js";
+import { innerBreaks, reversePieces, sweepContour, validBreaks } from "./sweep.js";
 import { evoluteCusps, findTwistZones, sharpestBend } from "./twist.js";
 import { pointHalfWidths } from "../stroke-data.js";
 import { widthProfile } from "./widths.js";
@@ -78,6 +85,34 @@ export function strokeOffsetContour(contour, style, options = {}) {
   };
   const segments = centerlineSegments(contour);
   const profile = widthProfile(contour, segments, style);
+  const join = (previous, current) => {
+    const widths = profile.segments[current.index];
+    return joinShape(
+      current.segment.points[0],
+      previous.endTangent,
+      current.startTangent,
+      { left: widths.left(0), right: widths.right(0) },
+      cornerStyle(contour.points[current.segment.startIndex]?.values, style)
+    );
+  };
+  // An end of the centerline, looking outwards: from the start, the left is
+  // the right of the centerline
+  const end = (part, atEnd) => {
+    const widths = profile.segments[part.index];
+    return atEnd
+      ? [
+          part.segment.points.at(-1),
+          part.endTangent,
+          { left: widths.left(1), right: widths.right(1) },
+          style.cap,
+        ]
+      : [
+          part.segment.points[0],
+          scale(part.startTangent, -1),
+          { left: widths.right(0), right: widths.left(0) },
+          style.cap,
+        ];
+  };
 
   const method = {
     isEmpty: !(profile.max > 0),
@@ -95,34 +130,21 @@ export function strokeOffsetContour(contour, style, options = {}) {
         })),
       };
     },
-    cornerShape(previous, current) {
-      const widths = profile.segments[current.index];
-      return joinShape(
-        current.segment.points[0],
-        previous.endTangent,
-        current.startTangent,
-        { left: widths.left(0), right: widths.right(0) },
-        cornerStyle(contour.points[current.segment.startIndex]?.values, style)
-      );
-    },
+    cornerShape: join,
     capShapes(first, last) {
-      const firstWidths = profile.segments[first.index];
-      const lastWidths = profile.segments[last.index];
-      // Looking outwards from the start, its left is the right of the centerline
-      return [
-        ...capShapes(
-          first.segment.points[0],
-          scale(first.startTangent, -1),
-          { left: firstWidths.right(0), right: firstWidths.left(0) },
-          style.cap
-        ),
-        ...capShapes(
-          last.segment.points.at(-1),
-          last.endTangent,
-          { left: lastWidths.left(1), right: lastWidths.right(1) },
-          style.cap
-        ),
-      ];
+      return [...capShapes(...end(first, false)), ...capShapes(...end(last, true))];
+    },
+    corner(previous, current) {
+      const turnsRight = cross(previous.endTangent, current.startTangent) < 0;
+      const around = joinEdge(join(previous, current));
+      return {
+        point: current.segment.points[0],
+        outer: turnsRight ? "left" : "right",
+        around: turnsRight ? reversePieces(around) : around,
+      };
+    },
+    cap(part, atEnd) {
+      return capEdge(...end(part, atEnd));
     },
     dotShapes(pointIndex) {
       // Without segments, the point's own widths (or the source's)
@@ -193,20 +215,31 @@ function buildSegment(segment, widths, forcedLayout, fitOptions) {
     const bounds = [0, ...breaks, 1];
     const pieces = [];
     const counts = [];
+    const allBreaks = [];
     const edge = (t) => edgePoint(segment, side, distance, t);
     for (let i = 0; i < bounds.length - 1; i++) {
-      const fit = fitCurve(
-        edge,
-        bounds[i],
-        bounds[i + 1],
-        forced?.pieces?.[i],
-        fitOptions
-      );
-      pieces.push(...fit.pieces);
-      counts.push(fit.count);
+      if (i > 0) {
+        allBreaks.push(bounds[i]);
+      }
+      if (forced) {
+        const fit = fitCurve(
+          edge,
+          bounds[i],
+          bounds[i + 1],
+          forced.pieces?.[i],
+          fitOptions
+        );
+        pieces.push(...fit.pieces);
+        counts.push(fit.count);
+      } else {
+        const fit = fitCurveSplitting(edge, bounds[i], bounds[i + 1], fitOptions);
+        pieces.push(...fit.pieces);
+        allBreaks.push(...fit.breaks);
+        counts.push(...fit.counts);
+      }
     }
     result[side] = pieces;
-    result.layout[side] = { breaks, pieces: counts };
+    result.layout[side] = { breaks: allBreaks, pieces: counts };
   }
   return result;
 }
@@ -307,33 +340,33 @@ function insideCorner(point, normalIn, normalOut, side, inner) {
  * another, counter-clockwise over the given angle, drawn with two cubics.
  */
 function fanContour(center, start, from, to, angle) {
-  const middle = add(center, rotate(sub(from, center), angle / 2));
-  // Handle length of a cubic arc over half the angle
-  const k = (4 / 3) * Math.tan(angle / 8);
-  // Counter-clockwise tangent at a point of the arc, as long as the radius
-  const tangent = (p) => {
-    const r = sub(p, center);
-    return { x: -r.y, y: r.x };
-  };
   return {
     points: [
       onCurve(start),
       onCurve(from),
-      offCurve(add(from, scale(tangent(from), k))),
-      offCurve(sub(middle, scale(tangent(middle), k))),
-      onCurve(middle),
-      offCurve(add(middle, scale(tangent(middle), k))),
-      offCurve(sub(to, scale(tangent(to), k))),
-      onCurve(to),
+      ...arcPieces(center, from, to, angle).flatMap(({ points: [, c1, c2, p] }) => [
+        offCurve(c1),
+        offCurve(c2),
+        onCurve(p),
+      ]),
     ],
     isClosed: true,
   };
 }
 
-function rotate(v, angle) {
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  return { x: v.x * c - v.y * s, y: v.x * s + v.y * c };
+/**
+ * The outside of a join (see joinShape()), from one edge end to the other: its
+ * points without the first one, which is inside the corner.
+ */
+function joinEdge({ points: [, ...points] }) {
+  if (points.length > 3) {
+    const [from, c1, c2, middle, c3, c4, to] = points;
+    return [
+      { type: "cubic", points: [from, c1, c2, middle] },
+      { type: "cubic", points: [middle, c3, c4, to] },
+    ];
+  }
+  return linePieces(points);
 }
 
 /**
@@ -378,6 +411,26 @@ export function capShapes(point, outward, half, cap) {
     }
     default:
       return [];
+  }
+}
+
+/**
+ * The outside of the shape added at an end (see capShapes()), from the end of
+ * the edge on the right to that on the left, as seen looking outwards.
+ */
+function capEdge(point, outward, half, cap) {
+  const normal = leftNormal(outward);
+  const leftEnd = add(point, scale(normal, half.left));
+  const rightEnd = sub(point, scale(normal, half.right));
+  switch (cap) {
+    case "round":
+      return arcPieces(lerp(leftEnd, rightEnd, 0.5), rightEnd, leftEnd, Math.PI);
+    case "square": {
+      const [{ points }] = capShapes(point, outward, half, cap);
+      return linePieces(points);
+    }
+    default:
+      return linePieces([rightEnd, leftEnd]);
   }
 }
 

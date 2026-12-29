@@ -9,6 +9,7 @@
 //   edge forwards, then the left edge backwards,
 // - one shape per corner (the join) and per end (the cap), from the method.
 // Overlaps are not removed; fontmake / fontra-workflow do that after the CLI.
+// whole.js makes one outline of the same parts, for building in the editor.
 //
 // Every contour is built counter-clockwise (in a y-up coordinate system), so
 // that overlapping parts never cancel each other out. The direction comes
@@ -61,9 +62,16 @@ export const SAME_PARAMETER = 1e-9;
  *   the shapes at the ends of an open centerline
  * @param {(pointIndex: number) => object[]} method.dotShapes the shapes of a
  *   lone point
+ * @param {(previous: object, current: object) => object|null} method.corner
+ *   how a whole outline goes from the part previous to the part current, where
+ *   there is a corner between them (see whole.js)
+ * @param {(part: object, atEnd: boolean) => object[]|null} method.cap how a
+ *   whole outline goes around an end of the centerline (see whole.js)
  * @param {object} [layout] see the top of this file
  * @returns {{contours: {points: object[], isClosed: true}[], layout: object,
- *   twists: object[], layoutMismatch: boolean}}
+ *   twists: object[], layoutMismatch: boolean, sweep: object|null}} sweep is
+ *   what the contours were made from, for wholeOutlines() in whole.js; null
+ *   without any segment
  */
 export function sweepContour(contour, segments, method, layout) {
   const result = {
@@ -71,6 +79,7 @@ export function sweepContour(contour, segments, method, layout) {
     layout: { segments: segments.map(() => null) },
     twists: [],
     layoutMismatch: false,
+    sweep: null,
   };
   // (A lone point has no segments; its own values decide below)
   if (method.isEmpty && segments.length) {
@@ -126,6 +135,7 @@ export function sweepContour(contour, segments, method, layout) {
         current.index === 0 &&
         previous.index === segments.length - 1)) &&
     previous.segment.endSmooth;
+  result.sweep = { parts: usable, isClosed: !!contour.isClosed, continues, method };
 
   let ordered = usable;
   if (contour.isClosed) {
@@ -233,11 +243,7 @@ function ringContours(items) {
     points.pop();
     return { points, isClosed: true };
   };
-  const reversed = left.toReversed().map((piece) => ({
-    type: piece.type,
-    points: piece.points.toReversed(),
-  }));
-  return [outline(right), outline(reversed)];
+  return [outline(right), outline(reversePieces(left))];
 }
 
 // Right edge forwards, then left edge backwards
@@ -261,11 +267,18 @@ function bandContour(right, left, joints) {
   return { points, isClosed: true };
 }
 
-function copyPiece(piece) {
+export function copyPiece(piece) {
   return { type: piece.type, points: [...piece.points] };
 }
 
-function meetHalfway(before, after) {
+export function reversePieces(pieces) {
+  return pieces.toReversed().map((piece) => ({
+    ...piece,
+    points: piece.points.toReversed(),
+  }));
+}
+
+export function meetHalfway(before, after) {
   const middle = lerp(before.points.at(-1), after.points[0], 0.5);
   before.points[before.points.length - 1] = middle;
   after.points[0] = middle;

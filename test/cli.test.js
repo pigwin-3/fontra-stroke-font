@@ -345,6 +345,39 @@ test("closed contours marked as centerlines are stroked, in every source", () =>
   );
 });
 
+test("a glyph that was built in the editor is left as it is", () => {
+  const folder = tempFolder();
+  const out = tempFolder();
+  // The square of o as the outline of a stroke, whose centerline is kept
+  const number = (key, value) => `<key>${key}</key><integer>${value}</integer>`;
+  const point = (x, y) => `<dict>${number("x", x)}${number("y", y)}</dict>`;
+  const lib = `<lib><dict><key>xyz.fontra.customData</key>
+      <dict><key>xyz.dg4.stroke.built</key><dict><key>foreground</key><dict>
+        <key>contours</key><array><dict>
+          <key>points</key><array>${point(0, 50)}${point(100, 50)}</array>
+          <key>isClosed</key><false/>
+        </dict></array>
+        <key>outlines</key><dict>${number("count", 1)}</dict>
+      </dict></dict></dict></dict></lib>`;
+  const path = join("ufos", "Test-Light.ufo", "glyphs", "o.glif");
+  const files = snapshot(fixtures);
+  files[path] = files[path].replace("</outline>", `</outline>${lib}`);
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(folder, name)), { recursive: true });
+    writeFileSync(join(folder, name), text);
+  }
+  const report = expandDesignspace(
+    join(folder, "designspace", "Test.designspace"),
+    out
+  );
+  assert.deepEqual(report.warnings, []);
+  assert.equal(report.glyphs, 2); // n and period
+  assert.equal(
+    readFileSync(join(out, "Test-Light.ufo", "glyphs", "o.glif"), "utf-8"),
+    files[path]
+  );
+});
+
 test("glyphs of the nib method are stroked with each source's nib", () => {
   for (const shape of ["ellipse", "rect"]) {
     const folder = tempFolder();

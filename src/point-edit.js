@@ -19,6 +19,7 @@ import { pathPoints, samePointStructure } from "./path-points.js";
 import {
   NIB_KEYS,
   SHARED_POINT_KEYS,
+  keptIdentifiers,
   makePointIdentifier,
   normalizeNibAngle,
   pointHalfWidths,
@@ -369,7 +370,8 @@ export function editPointValues(
           values,
         ])
       ),
-      pathIdentifiers(path)
+      // The points of kept centerlines (see build.js) keep their values too
+      [...pathIdentifiers(path), ...keptIdentifiers(glyph.customData)]
     );
   }
 }

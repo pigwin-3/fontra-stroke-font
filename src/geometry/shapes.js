@@ -1,7 +1,7 @@
 // Building closed contours in Fontra's unpacked form. No Fontra or DOM
 // dependencies.
 
-import { cross, pointAt } from "./bezier.js";
+import { add, cross, pointAt, scale, sub } from "./bezier.js";
 
 // Handle length of a quarter circle drawn with one cubic, relative to the radius
 export const KAPPA = 0.5522847498307936;
@@ -43,6 +43,40 @@ export function circleContour(center, radius, transform = (p) => p) {
 
 export function polygonContour(points) {
   return { points: points.map(onCurve), isClosed: true };
+}
+
+/**
+ * An arc around a point, counter-clockwise from one point to another over the
+ * given angle, as two cubic pieces.
+ */
+export function arcPieces(center, from, to, angle) {
+  const middle = add(center, rotate(sub(from, center), angle / 2));
+  // Handle length of a cubic arc over half the angle
+  const k = (4 / 3) * Math.tan(angle / 8);
+  // Counter-clockwise tangent at a point of the arc, as long as the radius
+  const tangent = (p) => {
+    const r = sub(p, center);
+    return { x: -r.y, y: r.x };
+  };
+  const arc = (p, q) => ({
+    type: "cubic",
+    points: [p, add(p, scale(tangent(p), k)), sub(q, scale(tangent(q), k)), q],
+  });
+  return [arc(from, middle), arc(middle, to)];
+}
+
+function rotate(v, angle) {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  return { x: v.x * c - v.y * s, y: v.x * s + v.y * c };
+}
+
+/** The straight pieces through the given points. */
+export function linePieces(points) {
+  return points.slice(1).map((point, i) => ({
+    type: "line",
+    points: [points[i], point],
+  }));
 }
 
 export function onCurve({ x, y }) {

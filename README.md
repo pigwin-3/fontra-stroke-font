@@ -1,6 +1,6 @@
 # Fontra Stroke Font
 
-A [Fontra](https://github.com/fontra/fontra) plugin for stroke fonts. Draw centerlines, stroke them with a width or a pen nib, and see the stroked shape while you edit. When the font is done, a command-line tool turns the centerlines into outlines for building it.
+A [Fontra](https://github.com/fontra/fontra) plugin for stroke fonts. Draw centerlines, stroke them with a width or a pen nib, and see the stroked shape while you edit. When the font is done, one button turns the strokes into ordinary outlines, ready to export.
 
 ## Install
 
@@ -69,29 +69,39 @@ The plugin follows Fontra's display language (English, Chinese, Japanese, German
 
 ## Build fonts
 
-The font keeps its centerlines. Make a copy with the centerlines turned into outlines, then build from the copy. This needs [Node.js](https://nodejs.org/) 22 or later; the input files are not changed.
+Fonts are made of outlines, so turn the strokes into outlines before you export. The buttons are in the panel, under **Build outlines**:
 
-```plaintext
-npx --yes github:dg4-dev/fontra-stroke-font#v0.3.1 expand MyFamily.designspace -o build/expanded
-fontmake -m build/expanded/MyFamily.designspace -o variable --output-dir build/fonts
-```
+| Button                      | Does                                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| **Build this glyph**        | Replaces the centerlines of the glyph with the outlines of their strokes, in all its sources |
+| **Build all glyphs**        | The same for every glyph of the font                                                         |
+| **Back to centerlines**     | Brings the centerlines of the glyph back, so that you can edit them                          |
+| **All back to centerlines** | The same for every glyph                                                                     |
 
-For static fonts, use `-i -o ttf otf` instead of `-o variable`. The tool lists the glyphs that twist, and those whose sources will not interpolate. More: [docs/building-fonts.md](docs/building-fonts.md).
+Then export the font like any other (in Fontra Pak: **File → Export as**).
+
+- Each stroke becomes one closed outline, and a loop two: its outer edge and its hole. The points are the same in all sources. Strokes that cross stay separate outlines that overlap
+- The font keeps the centerlines and all values. After changing a width, build again
+- Outlines that you changed by hand are not replaced without asking
+- Undo works for each glyph
+
+More, and a command-line tool for automated builds: [docs/building-fonts.md](docs/building-fonts.md).
 
 ## Known limitations
 
-- Fontra's font overview shows the centerlines, not the strokes
+- Fontra's font overview shows the centerlines, not the strokes (until they are built)
 - The handles can be dragged with the stroke width tool only
 - Values per point are interpolated only between sources whose glyphs have the same points
 - Between a source where a stroke twists and one where it does not, in-between weights come out a little thinner on the inside of the bend
 - A rotated or scaled component keeps its nib unchanged in the preview (in the built font it is transformed)
+- RoboCJK projects (`.rcjk` files and servers) do not keep the values of sources: widths and nibs are back to their defaults when the font is opened again
 - Live corners come in a later version
 - The plugin uses internal parts of Fontra's editor, so a Fontra update can break it
 
 ## More
 
 - [CHANGELOG.md](CHANGELOG.md): changes per version
-- [docs/building-fonts.md](docs/building-fonts.md): options of the command-line tool, overlaps, fontra-workflow
+- [docs/building-fonts.md](docs/building-fonts.md): building outlines in detail, overlaps, the command-line tool
 - [docs/data-format.md](docs/data-format.md): how the values are saved in the font
 - [docs/how-it-works.md](docs/how-it-works.md): how the strokes are computed
 - [CONTRIBUTING.md](CONTRIBUTING.md): development

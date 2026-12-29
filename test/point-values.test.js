@@ -14,6 +14,7 @@ import {
   selectedPointIndices,
 } from "../src/point-edit.js";
 import {
+  BUILT_KEY,
   STROKE_KEY,
   makePointIdentifier,
   resolvePointValues,
@@ -288,6 +289,22 @@ test("a duplicated identifier gets a new one when written, and stale values go",
   assert.deepEqual(glyph.sources[0].customData[STROKE_KEY].points, {
     a: { width: 10 },
     [attrs[2].identifier]: { width: 70 },
+  });
+});
+
+test("the values of the centerlines a glyph was built from stay", () => {
+  const glyph = editableGlyph([[line("b")]]);
+  glyph.customData = {
+    [BUILT_KEY]: { l0: { contours: [line("kept")], outlines: { count: 1 } } },
+  };
+  glyph.sources[0].customData = pointsData({
+    kept: { width: 10 },
+    gone: { width: 5 },
+  });
+  editPointValues(glyph, [0], [1], () => ({ width: 70 }));
+  assert.deepEqual(glyph.sources[0].customData[STROKE_KEY].points, {
+    kept: { width: 10 },
+    b: { width: 70 },
   });
 });
 

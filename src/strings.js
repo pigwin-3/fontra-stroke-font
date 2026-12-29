@@ -73,6 +73,35 @@ export const strings = {
     "angleBase.centerline": "Centerline",
     "panel.hint":
       "Open contours are centerlines, stroked with these values. A closed contour is an ordinary outline, unless it is marked as a centerline (select one of its points). The values belong to the source being edited and are saved with the font.",
+    "build.title": "Build outlines",
+    "build.hint":
+      "Building turns the strokes into ordinary outlines, in every source, so that the font can be exported. The glyphs keep their centerlines and can go back to them.",
+    "build.isBuilt":
+      "This glyph is built. To change its centerlines, go back to them first. After changing widths or nibs, build it again.",
+    "build.glyph": "Build this glyph",
+    "build.restoreGlyph": "Back to centerlines",
+    "build.font": "Build all glyphs",
+    "build.restoreFont": "All back to centerlines",
+    "build.stop": "Stop",
+    "build.progress": "Glyph {0} of {1}",
+    "build.done": "Glyphs built: {0}",
+    "build.restored": "Glyphs back to centerlines: {0}",
+    "build.same": "Nothing to change: the outlines are up to date.",
+    "build.none": "No centerlines found.",
+    "build.noneBuilt": "No built glyphs found.",
+    "build.components": "The strokes come from components. Build their glyphs: {0}",
+    "build.locked": "Locked, so not changed: {0}",
+    "build.edited": "Not replaced, because the outlines were changed by hand: {0}",
+    "build.askReplace":
+      "The outlines were changed by hand after building. Replacing them discards those changes.",
+    "build.replace": "Replace the outlines",
+    "build.mismatch":
+      "The outlines do not match between the sources, so these glyphs do not interpolate: {0}",
+    "build.twists":
+      "A bend is too tight for the width in some sources only, so between the sources the shape comes out a little thinner there: {0}",
+    "build.failed": "Could not be changed: {0}",
+    "undo.build": "Build outlines",
+    "undo.restore": "Go back to centerlines",
   },
   "ja": {
     "sidebar.tab": "ストロークフォント",
@@ -138,6 +167,36 @@ export const strings = {
     "angleBase.centerline": "中心線",
     "panel.hint":
       "閉じていない輪郭を中心線として、これらの値でなぞります。閉じた輪郭は普通の輪郭ですが、中心線としてなぞる印を付けることもできます（輪郭の点を選んでください）。値は編集中のソースのもので、フォントに保存されます。",
+    "build.title": "輪郭にする",
+    "build.hint":
+      "ストロークを、すべてのソースで普通の輪郭に変えます。これでフォントを書き出せるようになります。中心線はグリフに残り、いつでも戻せます。",
+    "build.isBuilt":
+      "このグリフは輪郭にしてあります。中心線を直すには、先に中心線に戻してください。太さやペン先を変えたあとは、もう一度輪郭にしてください。",
+    "build.glyph": "このグリフを輪郭にする",
+    "build.restoreGlyph": "中心線に戻す",
+    "build.font": "全グリフを輪郭にする",
+    "build.restoreFont": "全グリフを中心線に戻す",
+    "build.stop": "中止",
+    "build.progress": "グリフ {0} / {1}",
+    "build.done": "輪郭にしたグリフ: {0}",
+    "build.restored": "中心線に戻したグリフ: {0}",
+    "build.same": "変更はありません。輪郭は最新の状態です。",
+    "build.none": "中心線がありません。",
+    "build.noneBuilt": "輪郭にしたグリフはありません。",
+    "build.components":
+      "ストロークはコンポーネントのものです。次のグリフを輪郭にしてください: {0}",
+    "build.locked": "ロックされているため、変更していません: {0}",
+    "build.edited": "輪郭が手で直されているため、置き換えていません: {0}",
+    "build.askReplace":
+      "この輪郭は、変換したあとに手で直されています。置き換えると、その変更は失われます。",
+    "build.replace": "輪郭を置き換える",
+    "build.mismatch":
+      "ソースの間で輪郭が対応していないため、次のグリフは補間できません: {0}",
+    "build.twists":
+      "一部のソースだけで曲がりが太さに対して急すぎるため、ソースの間ではその部分が少し細くなります: {0}",
+    "build.failed": "変更できませんでした: {0}",
+    "undo.build": "輪郭への変換",
+    "undo.restore": "中心線への復帰",
   },
   "zh-CN": {
     "sidebar.tab": "笔画字体",
@@ -201,6 +260,32 @@ export const strings = {
     "angleBase.centerline": "中心线",
     "panel.hint":
       "开放轮廓是中心线,用这些值描边。闭合轮廓是普通轮廓,也可以标记为中心线(请选择它的点)。这些值属于正在编辑的源,并随字体一起保存。",
+    "build.title": "生成轮廓",
+    "build.hint":
+      "把所有源中的笔画变成普通轮廓,这样就可以导出字体。字形会保留中心线,可以随时恢复。",
+    "build.isBuilt":
+      "此字形已生成轮廓。要修改中心线,请先恢复中心线。修改宽度或笔尖后,请重新生成。",
+    "build.glyph": "生成此字形的轮廓",
+    "build.restoreGlyph": "恢复中心线",
+    "build.font": "生成所有字形的轮廓",
+    "build.restoreFont": "恢复所有中心线",
+    "build.stop": "停止",
+    "build.progress": "字形 {0} / {1}",
+    "build.done": "已生成轮廓的字形: {0}",
+    "build.restored": "已恢复中心线的字形: {0}",
+    "build.same": "无需修改: 轮廓已是最新。",
+    "build.none": "没有找到中心线。",
+    "build.noneBuilt": "没有找到已生成轮廓的字形。",
+    "build.components": "笔画来自部件。请生成这些字形的轮廓: {0}",
+    "build.locked": "已锁定,未修改: {0}",
+    "build.edited": "轮廓经过手动修改,因此未替换: {0}",
+    "build.askReplace": "轮廓在生成后经过手动修改。替换会丢失这些修改。",
+    "build.replace": "替换轮廓",
+    "build.mismatch": "各源的轮廓不对应,因此这些字形无法插值: {0}",
+    "build.twists": "只有部分源中的弯曲对宽度来说过急,因此在源之间该处会略细: {0}",
+    "build.failed": "无法修改: {0}",
+    "undo.build": "生成轮廓",
+    "undo.restore": "恢复中心线",
   },
   "zh-TW": {
     "sidebar.tab": "筆畫字型",
@@ -264,6 +349,32 @@ export const strings = {
     "angleBase.centerline": "中心線",
     "panel.hint":
       "開放輪廓是中心線,用這些值描邊。閉合輪廓是一般輪廓,也可以標記為中心線(請選取它的點)。這些值屬於正在編輯的源,並隨字型一起儲存。",
+    "build.title": "產生輪廓",
+    "build.hint":
+      "把所有源中的筆畫變成一般輪廓,這樣就可以匯出字型。字符會保留中心線,可以隨時恢復。",
+    "build.isBuilt":
+      "此字符已產生輪廓。要修改中心線,請先恢復中心線。修改寬度或筆尖後,請重新產生。",
+    "build.glyph": "產生此字符的輪廓",
+    "build.restoreGlyph": "恢復中心線",
+    "build.font": "產生所有字符的輪廓",
+    "build.restoreFont": "恢復所有中心線",
+    "build.stop": "停止",
+    "build.progress": "字符 {0} / {1}",
+    "build.done": "已產生輪廓的字符: {0}",
+    "build.restored": "已恢復中心線的字符: {0}",
+    "build.same": "無需修改: 輪廓已是最新。",
+    "build.none": "沒有找到中心線。",
+    "build.noneBuilt": "沒有找到已產生輪廓的字符。",
+    "build.components": "筆畫來自部件。請產生這些字符的輪廓: {0}",
+    "build.locked": "已鎖定,未修改: {0}",
+    "build.edited": "輪廓經過手動修改,因此未取代: {0}",
+    "build.askReplace": "輪廓在產生後經過手動修改。取代會失去這些修改。",
+    "build.replace": "取代輪廓",
+    "build.mismatch": "各源的輪廓不對應,因此這些字符無法內插: {0}",
+    "build.twists": "只有部分源中的彎曲對寬度來說過急,因此在源之間該處會略細: {0}",
+    "build.failed": "無法修改: {0}",
+    "undo.build": "產生輪廓",
+    "undo.restore": "恢復中心線",
   },
   "de": {
     "sidebar.tab": "Strichschrift",
@@ -330,6 +441,36 @@ export const strings = {
     "angleBase.centerline": "Mittellinie",
     "panel.hint":
       "Offene Konturen sind Mittellinien und werden mit diesen Werten gezogen. Eine geschlossene Kontur ist eine gewöhnliche Kontur, außer sie ist als Mittellinie markiert (wähle einen ihrer Punkte aus). Die Werte gehören zur bearbeiteten Source und werden mit der Schrift gespeichert.",
+    "build.title": "In Konturen umwandeln",
+    "build.hint":
+      "Die Striche werden in allen Sources zu gewöhnlichen Konturen, sodass die Schrift exportiert werden kann. Die Glyphen behalten ihre Mittellinien und können zu ihnen zurückkehren.",
+    "build.isBuilt":
+      "Diese Glyphe ist umgewandelt. Um ihre Mittellinien zu ändern, kehre zuerst zu ihnen zurück. Wenn du Breiten oder Federspitzen geändert hast, wandle sie erneut um.",
+    "build.glyph": "Diese Glyphe umwandeln",
+    "build.restoreGlyph": "Zurück zu Mittellinien",
+    "build.font": "Alle Glyphen umwandeln",
+    "build.restoreFont": "Alle zurück zu Mittellinien",
+    "build.stop": "Stopp",
+    "build.progress": "Glyphe {0} von {1}",
+    "build.done": "Umgewandelte Glyphen: {0}",
+    "build.restored": "Glyphen zurück zu Mittellinien: {0}",
+    "build.same": "Nichts zu ändern: Die Konturen sind aktuell.",
+    "build.none": "Keine Mittellinien gefunden.",
+    "build.noneBuilt": "Keine umgewandelten Glyphen gefunden.",
+    "build.components":
+      "Die Striche stammen aus Komponenten. Wandle deren Glyphen um: {0}",
+    "build.locked": "Gesperrt, daher nicht geändert: {0}",
+    "build.edited": "Nicht ersetzt, weil die Konturen von Hand geändert wurden: {0}",
+    "build.askReplace":
+      "Die Konturen wurden nach dem Umwandeln von Hand geändert. Beim Ersetzen gehen diese Änderungen verloren.",
+    "build.replace": "Konturen ersetzen",
+    "build.mismatch":
+      "Die Konturen der Sources passen nicht zusammen, daher interpolieren diese Glyphen nicht: {0}",
+    "build.twists":
+      "Nur in manchen Sources ist eine Biegung zu eng für die Breite; zwischen den Sources wird die Form dort etwas dünner: {0}",
+    "build.failed": "Konnte nicht geändert werden: {0}",
+    "undo.build": "In Konturen umwandeln",
+    "undo.restore": "Zu Mittellinien zurückkehren",
   },
   "nl": {
     "sidebar.tab": "Lijnfont",
@@ -395,6 +536,37 @@ export const strings = {
     "angleBase.centerline": "Middellijn",
     "panel.hint":
       "Open contouren zijn middellijnen en worden met deze waarden getrokken. Een gesloten contour is een gewone contour, tenzij hij als middellijn is gemarkeerd (selecteer een van zijn punten). De waarden horen bij de source die wordt bewerkt en worden met het font opgeslagen.",
+    "build.title": "Omzetten naar contouren",
+    "build.hint":
+      "De lijnen worden in alle sources gewone contouren, zodat het font geëxporteerd kan worden. De glyphs bewaren hun middellijnen en kunnen ernaar terug.",
+    "build.isBuilt":
+      "Deze glyph is omgezet. Ga eerst terug naar de middellijnen om ze te wijzigen. Zet de glyph opnieuw om nadat je breedtes of penpunten hebt gewijzigd.",
+    "build.glyph": "Deze glyph omzetten",
+    "build.restoreGlyph": "Terug naar middellijnen",
+    "build.font": "Alle glyphs omzetten",
+    "build.restoreFont": "Alle terug naar middellijnen",
+    "build.stop": "Stoppen",
+    "build.progress": "Glyph {0} van {1}",
+    "build.done": "Omgezette glyphs: {0}",
+    "build.restored": "Glyphs terug naar middellijnen: {0}",
+    "build.same": "Niets te wijzigen: de contouren zijn actueel.",
+    "build.none": "Geen middellijnen gevonden.",
+    "build.noneBuilt": "Geen omgezette glyphs gevonden.",
+    "build.components":
+      "De lijnen komen uit componenten. Zet de glyphs daarvan om: {0}",
+    "build.locked": "Vergrendeld, dus niet gewijzigd: {0}",
+    "build.edited":
+      "Niet vervangen, omdat de contouren met de hand zijn gewijzigd: {0}",
+    "build.askReplace":
+      "De contouren zijn na het omzetten met de hand gewijzigd. Bij het vervangen gaan die wijzigingen verloren.",
+    "build.replace": "Contouren vervangen",
+    "build.mismatch":
+      "De contouren van de sources komen niet overeen, dus deze glyphs interpoleren niet: {0}",
+    "build.twists":
+      "Alleen in sommige sources is een bocht te krap voor de breedte; tussen de sources wordt de vorm daar iets dunner: {0}",
+    "build.failed": "Kon niet worden gewijzigd: {0}",
+    "undo.build": "Omzetten naar contouren",
+    "undo.restore": "Teruggaan naar middellijnen",
   },
   "fr": {
     "sidebar.tab": "Police à traits",
@@ -460,6 +632,36 @@ export const strings = {
     "angleBase.centerline": "La ligne centrale",
     "panel.hint":
       "Les contours ouverts sont des lignes centrales, tracées avec ces valeurs. Un contour fermé est un contour ordinaire, sauf s’il est marqué comme ligne centrale (sélectionnez un de ses points). Les valeurs appartiennent à la source en cours d’édition et sont enregistrées avec la fonte.",
+    "build.title": "Convertir en contours",
+    "build.hint":
+      "Les traits deviennent des contours ordinaires dans toutes les sources, pour que la fonte puisse être exportée. Les glyphes conservent leurs lignes centrales et peuvent y revenir.",
+    "build.isBuilt":
+      "Ce glyphe est converti. Pour modifier ses lignes centrales, revenez-y d’abord. Après avoir modifié des épaisseurs ou des plumes, convertissez-le à nouveau.",
+    "build.glyph": "Convertir ce glyphe",
+    "build.restoreGlyph": "Revenir aux lignes centrales",
+    "build.font": "Convertir tous les glyphes",
+    "build.restoreFont": "Tout remettre en lignes centrales",
+    "build.stop": "Arrêter",
+    "build.progress": "Glyphe {0} sur {1}",
+    "build.done": "Glyphes convertis : {0}",
+    "build.restored": "Glyphes remis en lignes centrales : {0}",
+    "build.same": "Rien à modifier : les contours sont à jour.",
+    "build.none": "Aucune ligne centrale trouvée.",
+    "build.noneBuilt": "Aucun glyphe converti trouvé.",
+    "build.components":
+      "Les traits viennent de composants. Convertissez leurs glyphes : {0}",
+    "build.locked": "Verrouillé, donc non modifié : {0}",
+    "build.edited": "Non remplacé, car les contours ont été modifiés à la main : {0}",
+    "build.askReplace":
+      "Les contours ont été modifiés à la main après la conversion. Si vous les remplacez, ces modifications seront perdues.",
+    "build.replace": "Remplacer les contours",
+    "build.mismatch":
+      "Les contours ne correspondent pas d’une source à l’autre, ces glyphes ne s’interpolent donc pas : {0}",
+    "build.twists":
+      "Une courbe est trop serrée pour l’épaisseur dans certaines sources seulement ; entre les sources, la forme y est un peu plus fine : {0}",
+    "build.failed": "Modification impossible : {0}",
+    "undo.build": "Convertir en contours",
+    "undo.restore": "Revenir aux lignes centrales",
   },
   "it": {
     "sidebar.tab": "Font a tratto",
@@ -525,6 +727,36 @@ export const strings = {
     "angleBase.centerline": "Linea centrale",
     "panel.hint":
       "I contorni aperti sono linee centrali, tracciate con questi valori. Un contorno chiuso è un contorno normale, a meno che non sia segnato come linea centrale (seleziona uno dei suoi punti). I valori appartengono alla sorgente in modifica e vengono salvati con il font.",
+    "build.title": "Converti in contorni",
+    "build.hint":
+      "I tratti diventano contorni normali in tutte le sorgenti, così il font può essere esportato. I glifi conservano le loro linee centrali e possono tornarvi.",
+    "build.isBuilt":
+      "Questo glifo è convertito. Per modificarne le linee centrali, torna prima a quelle. Dopo aver modificato spessori o pennini, convertilo di nuovo.",
+    "build.glyph": "Converti questo glifo",
+    "build.restoreGlyph": "Torna alle linee centrali",
+    "build.font": "Converti tutti i glifi",
+    "build.restoreFont": "Riporta tutti alle linee centrali",
+    "build.stop": "Interrompi",
+    "build.progress": "Glifo {0} di {1}",
+    "build.done": "Glifi convertiti: {0}",
+    "build.restored": "Glifi riportati alle linee centrali: {0}",
+    "build.same": "Niente da modificare: i contorni sono aggiornati.",
+    "build.none": "Nessuna linea centrale trovata.",
+    "build.noneBuilt": "Nessun glifo convertito trovato.",
+    "build.components": "I tratti provengono da componenti. Converti i loro glifi: {0}",
+    "build.locked": "Bloccato, quindi non modificato: {0}",
+    "build.edited":
+      "Non sostituito, perché i contorni sono stati modificati a mano: {0}",
+    "build.askReplace":
+      "I contorni sono stati modificati a mano dopo la conversione. Sostituendoli, queste modifiche andranno perse.",
+    "build.replace": "Sostituisci i contorni",
+    "build.mismatch":
+      "I contorni delle sorgenti non corrispondono, quindi questi glifi non si interpolano: {0}",
+    "build.twists":
+      "Solo in alcune sorgenti una curva è troppo stretta per lo spessore; tra le sorgenti la forma lì risulta un po’ più sottile: {0}",
+    "build.failed": "Impossibile modificare: {0}",
+    "undo.build": "Converti in contorni",
+    "undo.restore": "Torna alle linee centrali",
   },
   "es-ES": {
     "sidebar.tab": "Fuente de trazos",
@@ -590,6 +822,36 @@ export const strings = {
     "angleBase.centerline": "Línea central",
     "panel.hint":
       "Los contornos abiertos son líneas centrales, trazadas con estos valores. Un contorno cerrado es un contorno normal, salvo que esté marcado como línea central (selecciona uno de sus puntos). Los valores pertenecen a la matriz que se está editando y se guardan con la tipografía.",
+    "build.title": "Convertir en contornos",
+    "build.hint":
+      "Los trazos se convierten en contornos normales en todas las matrices, para que la tipografía se pueda exportar. Los glifos conservan sus líneas centrales y pueden volver a ellas.",
+    "build.isBuilt":
+      "Este glifo está convertido. Para cambiar sus líneas centrales, vuelve antes a ellas. Después de cambiar grosores o plumillas, conviértelo de nuevo.",
+    "build.glyph": "Convertir este glifo",
+    "build.restoreGlyph": "Volver a las líneas centrales",
+    "build.font": "Convertir todos los glifos",
+    "build.restoreFont": "Devolver todos a líneas centrales",
+    "build.stop": "Detener",
+    "build.progress": "Glifo {0} de {1}",
+    "build.done": "Glifos convertidos: {0}",
+    "build.restored": "Glifos devueltos a líneas centrales: {0}",
+    "build.same": "Nada que cambiar: los contornos están al día.",
+    "build.none": "No se han encontrado líneas centrales.",
+    "build.noneBuilt": "No se han encontrado glifos convertidos.",
+    "build.components": "Los trazos vienen de componentes. Convierte sus glifos: {0}",
+    "build.locked": "Bloqueado, por lo que no se ha cambiado: {0}",
+    "build.edited":
+      "No se ha sustituido porque los contornos se modificaron a mano: {0}",
+    "build.askReplace":
+      "Los contornos se han modificado a mano después de la conversión. Al sustituirlos, esos cambios se perderán.",
+    "build.replace": "Sustituir los contornos",
+    "build.mismatch":
+      "Los contornos no coinciden entre las matrices, así que estos glifos no se interpolan: {0}",
+    "build.twists":
+      "Solo en algunas matrices una curva es demasiado cerrada para el grosor; entre las matrices la forma queda ahí un poco más fina: {0}",
+    "build.failed": "No se ha podido cambiar: {0}",
+    "undo.build": "Convertir en contornos",
+    "undo.restore": "Volver a las líneas centrales",
   },
   "es-419": {
     "sidebar.tab": "Fuente de trazos",
@@ -655,6 +917,35 @@ export const strings = {
     "angleBase.centerline": "Línea central",
     "panel.hint":
       "Los contornos abiertos son líneas centrales, trazadas con estos valores. Un contorno cerrado es un contorno normal, salvo que esté marcado como línea central (selecciona uno de sus puntos). Los valores pertenecen a la matriz que se está editando y se guardan con la tipografía.",
+    "build.title": "Convertir en contornos",
+    "build.hint":
+      "Los trazos se convierten en contornos normales en todas las matrices, para que la tipografía se pueda exportar. Los glifos conservan sus líneas centrales y pueden volver a ellas.",
+    "build.isBuilt":
+      "Este glifo está convertido. Para cambiar sus líneas centrales, vuelve antes a ellas. Después de cambiar grosores o plumillas, conviértelo de nuevo.",
+    "build.glyph": "Convertir este glifo",
+    "build.restoreGlyph": "Volver a las líneas centrales",
+    "build.font": "Convertir todos los glifos",
+    "build.restoreFont": "Devolver todos a líneas centrales",
+    "build.stop": "Detener",
+    "build.progress": "Glifo {0} de {1}",
+    "build.done": "Glifos convertidos: {0}",
+    "build.restored": "Glifos devueltos a líneas centrales: {0}",
+    "build.same": "Nada que cambiar: los contornos están al día.",
+    "build.none": "No se encontraron líneas centrales.",
+    "build.noneBuilt": "No se encontraron glifos convertidos.",
+    "build.components": "Los trazos vienen de componentes. Convierte sus glifos: {0}",
+    "build.locked": "Bloqueado, por lo que no se cambió: {0}",
+    "build.edited": "No se reemplazó porque los contornos se modificaron a mano: {0}",
+    "build.askReplace":
+      "Los contornos se modificaron a mano después de la conversión. Al reemplazarlos, esos cambios se perderán.",
+    "build.replace": "Reemplazar los contornos",
+    "build.mismatch":
+      "Los contornos no coinciden entre las matrices, así que estos glifos no se interpolan: {0}",
+    "build.twists":
+      "Solo en algunas matrices una curva es demasiado cerrada para el grosor; entre las matrices la forma queda ahí un poco más fina: {0}",
+    "build.failed": "No se pudo cambiar: {0}",
+    "undo.build": "Convertir en contornos",
+    "undo.restore": "Volver a las líneas centrales",
   },
   "pt-BR": {
     "sidebar.tab": "Fonte de traços",
@@ -720,6 +1011,35 @@ export const strings = {
     "angleBase.centerline": "Linha central",
     "panel.hint":
       "Contornos abertos são linhas centrais, traçadas com estes valores. Um contorno fechado é um contorno comum, a menos que esteja marcado como linha central (selecione um de seus pontos). Os valores pertencem à matriz em edição e são salvos com a fonte.",
+    "build.title": "Converter em contornos",
+    "build.hint":
+      "Os traços viram contornos comuns em todas as matrizes, para que a fonte possa ser exportada. Os glifos mantêm suas linhas centrais e podem voltar a elas.",
+    "build.isBuilt":
+      "Este glifo está convertido. Para alterar suas linhas centrais, volte a elas primeiro. Depois de alterar espessuras ou penas, converta-o de novo.",
+    "build.glyph": "Converter este glifo",
+    "build.restoreGlyph": "Voltar às linhas centrais",
+    "build.font": "Converter todos os glifos",
+    "build.restoreFont": "Voltar todos às linhas centrais",
+    "build.stop": "Parar",
+    "build.progress": "Glifo {0} de {1}",
+    "build.done": "Glifos convertidos: {0}",
+    "build.restored": "Glifos de volta às linhas centrais: {0}",
+    "build.same": "Nada a alterar: os contornos estão atualizados.",
+    "build.none": "Nenhuma linha central encontrada.",
+    "build.noneBuilt": "Nenhum glifo convertido encontrado.",
+    "build.components": "Os traços vêm de componentes. Converta os glifos deles: {0}",
+    "build.locked": "Bloqueado, por isso não alterado: {0}",
+    "build.edited": "Não substituído, porque os contornos foram alterados à mão: {0}",
+    "build.askReplace":
+      "Os contornos foram alterados à mão depois da conversão. Ao substituí-los, essas alterações serão perdidas.",
+    "build.replace": "Substituir os contornos",
+    "build.mismatch":
+      "Os contornos não correspondem entre as matrizes, então estes glifos não são interpolados: {0}",
+    "build.twists":
+      "Só em algumas matrizes uma curva é fechada demais para a espessura; entre as matrizes, a forma fica um pouco mais fina ali: {0}",
+    "build.failed": "Não foi possível alterar: {0}",
+    "undo.build": "Converter em contornos",
+    "undo.restore": "Voltar às linhas centrais",
   },
   "pt-PT": {
     "sidebar.tab": "Tipo de traços",
@@ -785,6 +1105,35 @@ export const strings = {
     "angleBase.centerline": "Linha central",
     "panel.hint":
       "Contornos abertos são linhas centrais, traçadas com estes valores. Um contorno fechado é um contorno comum, a não ser que esteja marcado como linha central (selecione um dos seus pontos). Os valores pertencem à matriz em edição e são guardados com o tipo de letra.",
+    "build.title": "Converter em contornos",
+    "build.hint":
+      "Os traços passam a contornos comuns em todas as matrizes, para que o tipo de letra possa ser exportado. Os glifos mantêm as suas linhas centrais e podem voltar a elas.",
+    "build.isBuilt":
+      "Este glifo está convertido. Para alterar as suas linhas centrais, volte primeiro a elas. Depois de alterar espessuras ou aparos, converta-o de novo.",
+    "build.glyph": "Converter este glifo",
+    "build.restoreGlyph": "Voltar às linhas centrais",
+    "build.font": "Converter todos os glifos",
+    "build.restoreFont": "Voltar todos às linhas centrais",
+    "build.stop": "Parar",
+    "build.progress": "Glifo {0} de {1}",
+    "build.done": "Glifos convertidos: {0}",
+    "build.restored": "Glifos de volta às linhas centrais: {0}",
+    "build.same": "Nada a alterar: os contornos estão atualizados.",
+    "build.none": "Nenhuma linha central encontrada.",
+    "build.noneBuilt": "Nenhum glifo convertido encontrado.",
+    "build.components": "Os traços vêm de componentes. Converta os glifos deles: {0}",
+    "build.locked": "Bloqueado, por isso não alterado: {0}",
+    "build.edited": "Não substituído, porque os contornos foram alterados à mão: {0}",
+    "build.askReplace":
+      "Os contornos foram alterados à mão depois da conversão. Ao substituí-los, essas alterações serão perdidas.",
+    "build.replace": "Substituir os contornos",
+    "build.mismatch":
+      "Os contornos não correspondem entre as matrizes, por isso estes glifos não são interpolados: {0}",
+    "build.twists":
+      "Só em algumas matrizes uma curva é demasiado fechada para a espessura; entre as matrizes, a forma fica aí um pouco mais fina: {0}",
+    "build.failed": "Não foi possível alterar: {0}",
+    "undo.build": "Converter em contornos",
+    "undo.restore": "Voltar às linhas centrais",
   },
   "ru": {
     "sidebar.tab": "Штриховой шрифт",
@@ -850,6 +1199,35 @@ export const strings = {
     "angleBase.centerline": "Средней линии",
     "panel.hint":
       "Открытые контуры — это средние линии, обводимые с этими значениями. Замкнутый контур — обычный контур, если он не отмечен как средняя линия (выберите одну из его точек). Значения относятся к редактируемому мастеру и сохраняются вместе со шрифтом.",
+    "build.title": "Преобразование в контуры",
+    "build.hint":
+      "Обводка становится обычными контурами во всех мастерах, чтобы шрифт можно было экспортировать. Средние линии сохраняются в глифах, и их можно вернуть.",
+    "build.isBuilt":
+      "Этот глиф преобразован. Чтобы изменить его средние линии, сначала верните их. После изменения толщины или пера преобразуйте глиф снова.",
+    "build.glyph": "Преобразовать этот глиф",
+    "build.restoreGlyph": "Вернуть средние линии",
+    "build.font": "Преобразовать все глифы",
+    "build.restoreFont": "Вернуть все средние линии",
+    "build.stop": "Остановить",
+    "build.progress": "Глиф {0} из {1}",
+    "build.done": "Преобразовано глифов: {0}",
+    "build.restored": "Средние линии возвращены, глифов: {0}",
+    "build.same": "Изменять нечего: контуры актуальны.",
+    "build.none": "Средние линии не найдены.",
+    "build.noneBuilt": "Преобразованные глифы не найдены.",
+    "build.components": "Обводка взята из компонентов. Преобразуйте их глифы: {0}",
+    "build.locked": "Заблокировано, поэтому не изменено: {0}",
+    "build.edited": "Не заменено, так как контуры изменены вручную: {0}",
+    "build.askReplace":
+      "После преобразования контуры были изменены вручную. При замене эти изменения будут потеряны.",
+    "build.replace": "Заменить контуры",
+    "build.mismatch":
+      "Контуры мастеров не соответствуют друг другу, поэтому эти глифы не интерполируются: {0}",
+    "build.twists":
+      "Изгиб слишком крутой для толщины только в некоторых мастерах, поэтому между мастерами форма там немного тоньше: {0}",
+    "build.failed": "Не удалось изменить: {0}",
+    "undo.build": "Преобразование в контуры",
+    "undo.restore": "Возврат к средним линиям",
   },
 };
 

@@ -2,13 +2,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  BUILT_KEY,
   DEFAULT_OFFSET_STYLE,
   STROKE_KEY,
+  getBuilt,
   getGlyphStroke,
   getSourceStroke,
   isCenterline,
+  keptIdentifiers,
   normalizeNibAngle,
   resolveOffsetStyle,
+  setBuilt,
+  setGlyphStroke,
   setSourceDefaults,
 } from "../src/stroke-data.js";
 
@@ -137,6 +142,58 @@ test("setSourceDefaults only touches the keys that change", () => {
     ["d", `${STROKE_KEY}/defaults`],
   ]);
   assert.deepEqual(customData, { [STROKE_KEY]: { points: { abc: { left: 10 } } } });
+});
+
+test("what a glyph was built from has a key of its own", () => {
+  const built = {
+    foreground: {
+      contours: [
+        {
+          points: [
+            { x: 0, y: 0, attrs: { identifier: "a" } },
+            { x: 9, y: 0 },
+          ],
+          isClosed: false,
+        },
+      ],
+      outlines: { count: 1, x: 0, y: -5, shape: "0a1b2c3d" },
+    },
+  };
+  const customData = { other: 1 };
+  assert.equal(getBuilt(undefined), undefined);
+  assert.equal(getBuilt(customData), undefined);
+  assert.deepEqual(keptIdentifiers(customData), []);
+  setBuilt(customData, built);
+  assert.deepEqual(getBuilt(customData), built);
+  assert.deepEqual(keptIdentifiers(customData), ["a"]);
+  // Another stroke method leaves it alone
+  setGlyphStroke(customData, "nib", "rect");
+  setGlyphStroke(customData, "offset");
+  assert.deepEqual(getBuilt(customData), built);
+  setBuilt(customData, undefined);
+  assert.deepEqual(customData, { other: 1 });
+});
+
+test("malformed data of built glyphs is ignored", () => {
+  const contours = [{ points: [{ x: 0, y: 0 }], isClosed: false }];
+  const outlines = { count: 1 };
+  for (const junk of [
+    "junk",
+    null,
+    [],
+    { foreground: null },
+    { foreground: { contours } },
+    { foreground: { outlines } },
+    { foreground: { contours: [null], outlines } },
+    { foreground: { contours: [{ points: 3 }], outlines } },
+    { foreground: { contours, outlines: { count: "1" } } },
+  ]) {
+    assert.equal(getBuilt({ [BUILT_KEY]: junk }), undefined);
+    assert.deepEqual(keptIdentifiers({ [BUILT_KEY]: junk }), []);
+  }
+  // The other layers count
+  const kept = { contours, outlines };
+  assert.deepEqual(getBuilt({ [BUILT_KEY]: { bold: kept, light: 1 } }), { bold: kept });
 });
 
 test("nib angles are kept in [0, 180)", () => {

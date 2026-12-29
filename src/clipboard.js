@@ -23,6 +23,7 @@ import { editPointValues } from "./point-edit.js";
 import {
   SHARED_POINT_KEYS,
   getSourceStroke,
+  keptIdentifiers,
   makePointIdentifier,
   sanitizePointValues,
 } from "./stroke-data.js";
@@ -123,9 +124,12 @@ export function renameTakenIdentifiers(pasteLayerGlyphs, taken) {
   });
 }
 
-/** The identifiers of the points of all layers of a glyph. */
+/**
+ * The identifiers of the points of all layers of a glyph, and of those it was
+ * built from (see build.js).
+ */
 export function glyphIdentifiers(varGlyph) {
-  const identifiers = new Set();
+  const identifiers = new Set(keptIdentifiers(varGlyph?.customData));
   for (const layer of Object.values(varGlyph?.layers ?? {})) {
     for (const attrs of layer?.glyph?.path?.pointAttributes ?? []) {
       if (typeof attrs?.identifier === "string") {

@@ -37,6 +37,7 @@ src/
     offset.js           The width method
     twist.js            Where strokes twist, and the cusps of the evolute
     compatible.js       Stroking all sources of a glyph with the same points
+    whole.js            One outline per stroke, for building in the editor
   stroke-data.js      Reading and writing the stroke data in customData
   current-source.js   Which source's values apply to the glyph in the editor
   path-points.js      Reading the points of Fontra paths
@@ -47,6 +48,8 @@ src/
   glyph-strokes.js    Stroked shapes of a glyph and its components, reused while unchanged
   stroke-layer.js     Fontra visualization layer for the preview
   other-glyphs.js     Wrapping Fontra's layers that draw the other glyphs
+  build.js            Building the strokes of a glyph into outlines, and going back
+  builder.js          Doing that in Fontra's editor, for one glyph or all
   panel.js            Sidebar panel
   settings.js         Display settings, saved to localStorage
   strings.js          UI strings for each of Fontra's display languages
