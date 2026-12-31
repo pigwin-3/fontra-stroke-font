@@ -2,7 +2,7 @@
 
 Each section can be pasted as the notes of the matching GitHub release.
 
-## Unreleased
+## 0.4.0
 
 Strokes can now be turned into outlines in Fontra itself, with one button. Building a font no longer needs Node.js or the command line.
 
