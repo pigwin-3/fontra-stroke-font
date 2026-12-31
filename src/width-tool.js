@@ -45,7 +45,7 @@ import {
   getGlyphStroke,
   isCenterlineContour,
 } from "./stroke-data.js";
-import { t } from "./strings.js";
+import { translate as t } from "./localization.js";
 
 export const TOOL_IDENTIFIER = "fontra-plugin.stroke-font.width-tool";
 

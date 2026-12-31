@@ -1,8 +1,38 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { test } from "node:test";
 
 import { CAPS, JOINS } from "../src/stroke-data.js";
-import { currentLanguage, strings, translate } from "../src/strings.js";
+
+const strings = {};
+for (const file of readdirSync(new URL("../src/lang/", import.meta.url))) {
+  strings[file.replace(/\.js$/, "")] = (await import(`../src/lang/${file}`)).strings;
+}
+
+// The language is read when the module loads, so load a new copy for each case
+let copies = 0;
+async function loadWith(storage) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    value: storage,
+    configurable: true,
+  });
+  try {
+    return (await import(`../src/localization.js?copy=${copies++}`)).translate;
+  } finally {
+    if (original) {
+      Object.defineProperty(globalThis, "localStorage", original);
+    } else {
+      delete globalThis.localStorage;
+    }
+  }
+}
+
+function storageWith(language) {
+  return {
+    getItem: (key) => (key === "fontra-language-language" ? language : null),
+  };
+}
 
 // Language codes offered by Fontra (src-js/fontra-core/src/localization.js)
 const FONTRA_LANGUAGES = [
@@ -53,29 +83,38 @@ test("placeholders are kept in every language", () => {
   }
 });
 
-test("the language comes from Fontra's localStorage key", () => {
-  const storage = {
-    getItem: (key) => (key === "fontra-language-language" ? "ja" : null),
-  };
-  assert.equal(currentLanguage(storage), "ja");
-  assert.equal(currentLanguage({ getItem: () => null }), "en");
-  assert.equal(currentLanguage(undefined), "en");
+test("the language comes from Fontra's localStorage key", async () => {
+  for (const language of Object.keys(strings)) {
+    const translate = await loadWith(storageWith(language));
+    assert.equal(translate("field.width"), strings[language]["field.width"], language);
+  }
+});
+
+test("without a language setting the strings are English", async () => {
   const throwing = {
     getItem() {
       throw new Error("denied");
     },
   };
-  assert.equal(currentLanguage(throwing), "en");
+  for (const storage of [storageWith(null), undefined, throwing]) {
+    const translate = await loadWith(storage);
+    assert.equal(translate("panel.title"), "Stroke font");
+  }
 });
 
-test("arguments fill the placeholders", () => {
-  assert.equal(translate("source.current", "en", "Bold"), "Source: Bold");
-  assert.equal(translate("source.current", "ja", "Bold"), "ソース: Bold");
-  assert.equal(translate("source.current", "en"), "Source: {0}");
+test("arguments fill the placeholders", async () => {
+  const english = await loadWith(storageWith("en"));
+  const japanese = await loadWith(storageWith("ja"));
+  assert.equal(english("source.current", "Bold"), "Source: Bold");
+  assert.equal(japanese("source.current", "Bold"), "ソース: Bold");
+  assert.equal(english("source.current"), "Source: {0}");
 });
 
-test("unknown languages and keys fall back like Fontra", () => {
-  assert.equal(translate("panel.title", "tl"), "Stroke font");
-  assert.equal(translate("panel.title", "xx"), "Stroke font");
-  assert.equal(translate("no.such.key", "ja"), "no.such.key");
+test("unknown languages fall back to English, unknown keys to the key", async () => {
+  for (const language of ["tl", "xx"]) {
+    const translate = await loadWith(storageWith(language));
+    assert.equal(translate("panel.title"), "Stroke font");
+  }
+  const japanese = await loadWith(storageWith("ja"));
+  assert.equal(japanese("no.such.key"), "no.such.key");
 });

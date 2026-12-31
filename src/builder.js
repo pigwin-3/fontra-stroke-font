@@ -3,7 +3,7 @@
 // change of that glyph.
 
 import { applyPlan, isUpToDate, planBuild, planRestore } from "./build.js";
-import { t } from "./strings.js";
+import { translate as t } from "./localization.js";
 
 // Fontra refuses to edit a glyph with this in its customData
 const LOCKED_KEY = "fontra.glyph.locked";

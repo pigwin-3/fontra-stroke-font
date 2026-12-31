@@ -52,7 +52,8 @@ src/
   builder.js          Doing that in Fontra's editor, for one glyph or all
   panel.js            Sidebar panel
   settings.js         Display settings, saved to localStorage
-  strings.js          UI strings for each of Fontra's display languages
+  localization.js     Loads the UI strings of Fontra's display language
+  lang/               UI strings, one file per language (en.js, ja.js, …)
 cli/                  The command-line tool (npx … expand)
   index.js            Command line
   expand.js           Copying the font and expanding its centerlines

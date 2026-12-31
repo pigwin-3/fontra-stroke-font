@@ -28,7 +28,7 @@ import {
   setSourceDefaults,
 } from "./stroke-data.js";
 import { FILL_OPACITY_MAX, FILL_OPACITY_MIN } from "./settings.js";
-import { t } from "./strings.js";
+import { translate as t } from "./localization.js";
 
 export const PANEL_IDENTIFIER = "stroke-font";
 const ELEMENT_NAME = "fontra-stroke-font-panel";

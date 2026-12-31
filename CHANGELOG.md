@@ -15,6 +15,7 @@ Strokes can now be turned into outlines in Fontra itself, with one button. Build
 ### Changed
 
 - The command-line tool is still there for automated builds. It copies glyphs that were built in the editor as they are
+- The translations are now one file per language in `src/lang/`, and only the language Fontra is set to is loaded
 
 ### Fixed
 

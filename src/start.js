@@ -17,7 +17,7 @@ import {
 import { widenComponentHitAreas, widenHitAreas } from "./hit-areas.js";
 import { PANEL_IDENTIFIER, definePanelElement } from "./panel.js";
 import { StrokeSettings } from "./settings.js";
-import { t } from "./strings.js";
+import { translate as t } from "./localization.js";
 import { LAYER_IDENTIFIER, makeStrokeLayerDefinition } from "./stroke-layer.js";
 import { StrokeWidthTool, TOOL_IDENTIFIER } from "./width-tool.js";
 
