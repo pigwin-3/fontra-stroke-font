@@ -8,7 +8,8 @@ test("start is the function named in plugin.json", async () => {
   const manifest = JSON.parse(
     await readFile(new URL("../plugin.json", import.meta.url), "utf-8")
   );
-  assert.equal(manifest.init, "src/start.js");
-  assert.equal(manifest.function, "start");
+  assert.deepEqual(manifest["entry-points"], [
+    { type: "editor", script: "src/start.js", function: "start" },
+  ]);
   assert.equal(typeof start, "function");
 });

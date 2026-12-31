@@ -48,6 +48,7 @@ const FONTRA_LANGUAGES = [
   "es-419",
   "pt-BR",
   "pt-PT",
+  "nb",
   "tl",
   "ru",
 ];

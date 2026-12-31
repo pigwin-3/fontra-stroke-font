@@ -4,7 +4,7 @@ A [Fontra](https://github.com/fontra/fontra) plugin for stroke fonts. Draw cente
 
 ## Install
 
-In Fontra, open **Application settings → Plugin Manager**, press "+" and enter:
+In Fontra 2026.12.0 or later, open **Application settings → Plugin Manager**, press "+" and enter:
 
 ```plaintext
 dg4-dev/fontra-stroke-font
@@ -65,7 +65,7 @@ Points can have their own values, as with widths. On the canvas, the stroke widt
 
 At the top of the panel: show the preview, draw its edge only, fill opacity, show strokes on the other glyphs, show the handles with other tools too, and show the nib at each point. They are saved in the browser, not in the font.
 
-The plugin follows Fontra's display language (English, Chinese, Japanese, German, Dutch, French, Italian, Spanish, Portuguese and Russian).
+The plugin follows Fontra's display language (English, Chinese, Japanese, German, Dutch, French, Italian, Spanish, Portuguese, Norwegian and Russian).
 
 ## Build fonts
 

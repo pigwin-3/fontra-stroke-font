@@ -28,7 +28,7 @@ jsDelivr caches branch contents for a while, so updates may not show up right aw
 
 ```plaintext
 src/
-  start.js            Entry point (init / function in plugin.json)
+  start.js            Entry point (entry-points in plugin.json)
   geometry/           Stroke calculations (no Fontra or DOM dependencies; shared with the CLI)
     bezier.js           Vector and Bézier helpers
     centerline.js       Splitting a centerline into segments

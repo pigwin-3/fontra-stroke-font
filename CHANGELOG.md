@@ -11,11 +11,13 @@ Strokes can now be turned into outlines in Fontra itself, with one button. Build
 - **Build outlines** in the panel: **Build this glyph** and **Build all glyphs** replace the centerlines with the outlines of their strokes, in all sources, so that the font can be exported from Fontra as it is. Each stroke becomes one closed outline (a loop two: its outer edge and its hole) with the same points in every source, instead of a band with separate caps and joins. Strokes that cross stay separate outlines
 - **Back to centerlines** and **All back to centerlines** bring the centerlines back, exactly as they were. The font keeps them, with their points and values, so a built glyph can also be built again after a change of its widths or nib
 - Outlines that were changed by hand after building are only replaced after a question. Locked glyphs, and glyphs whose sources will not interpolate, are listed after building. Each glyph is one undo step
+- Norwegian (bokmål) translation
 
 ### Changed
 
 - The command-line tool is still there for automated builds. It copies glyphs that were built in the editor as they are
 - The translations are now one file per language in `src/lang/`, and only the language Fontra is set to is loaded
+- Needs Fontra 2026.12.0 or later: `plugin.json` uses the new `entry-points` format, and names the author, homepage and minimum Fontra version
 
 ### Fixed
 

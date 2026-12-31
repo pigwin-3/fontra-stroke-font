@@ -1,5 +1,11 @@
 {
   "name": "Stroke Font",
-  "init": "src/start.js",
-  "function": "start"
+  "author": "dg4-dev, pigwin-3",
+  "homepage": "https://github.com/dg4-dev/fontra-stroke-font",
+  "description": "Design stroke fonts: draw centerlines, stroke them with a width or a pen nib, and build them into outlines",
+  "minimum-fontra-version": "2026.12.0",
+  "made-with-ai-assistance": true,
+  "entry-points": [
+    { "type": "editor", "script": "src/start.js", "function": "start" }
+  ]
 }
