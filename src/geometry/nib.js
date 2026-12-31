@@ -1,6 +1,6 @@
 // The nib stroke method: a nib (an ellipse or a rectangle) is moved along the
 // centerline, and what it covers is filled. No Fontra or DOM dependencies;
-// the preview and the CLI both use this module.
+// the preview and building the outlines both use this module.
 //
 // The nib at a place is the linear map M = rotation(angle) · scale(a, b),
 // with a and b half the major and minor lengths, applied to the unit circle

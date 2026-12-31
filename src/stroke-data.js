@@ -1,5 +1,5 @@
 // Reading and writing the stroke settings kept in a glyph's customData.
-// No Fontra or DOM dependencies: the CLI reads the same data.
+// No Fontra or DOM dependencies.
 //
 // Glyph customData (shared by all sources, since the method and the nib shape
 // cannot be interpolated):

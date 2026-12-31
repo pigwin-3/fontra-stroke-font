@@ -1,6 +1,6 @@
 // The offset ("width") stroke method: the centerline is moved half the width
 // to the left and to the right. No Fontra or DOM dependencies; the preview and
-// the CLI both use this module.
+// building the outlines both use this module.
 //
 // The width can change along the centerline and differ between the two sides
 // (see widths.js); an edge is the centerline moved along its normal by the

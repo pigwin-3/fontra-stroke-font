@@ -85,7 +85,7 @@ Then export the font like any other (in Fontra Pak: **File → Export as**).
 - Outlines that you changed by hand are not replaced without asking
 - Undo works for each glyph
 
-More, and a command-line tool for automated builds: [docs/building-fonts.md](docs/building-fonts.md).
+More: [docs/building-fonts.md](docs/building-fonts.md).
 
 ## Known limitations
 
@@ -101,7 +101,7 @@ More, and a command-line tool for automated builds: [docs/building-fonts.md](doc
 ## More
 
 - [CHANGELOG.md](CHANGELOG.md): changes per version
-- [docs/building-fonts.md](docs/building-fonts.md): building outlines in detail, overlaps, the command-line tool
+- [docs/building-fonts.md](docs/building-fonts.md): building outlines in detail, overlaps
 - [docs/data-format.md](docs/data-format.md): how the values are saved in the font
 - [docs/how-it-works.md](docs/how-it-works.md): how the strokes are computed
 - [CONTRIBUTING.md](CONTRIBUTING.md): development

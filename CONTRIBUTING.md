@@ -29,7 +29,7 @@ jsDelivr caches branch contents for a while, so updates may not show up right aw
 ```plaintext
 src/
   start.js            Entry point (entry-points in plugin.json)
-  geometry/           Stroke calculations (no Fontra or DOM dependencies; shared with the CLI)
+  geometry/           Stroke calculations (no Fontra or DOM dependencies)
     bezier.js           Vector and Bézier helpers
     centerline.js       Splitting a centerline into segments
     fit.js              Cubic pieces in Hermite form
@@ -54,11 +54,7 @@ src/
   settings.js         Display settings, saved to localStorage
   localization.js     Loads the UI strings of Fontra's display language
   lang/               UI strings, one file per language (en.js, ja.js, …)
-cli/                  The command-line tool (npx … expand)
-  index.js            Command line
-  expand.js           Copying the font and expanding its centerlines
-  formats/            Reading designspace, UFO layer, plist and glif files
-test/                 Unit tests with node:test (fixtures/: a small designspace)
+test/                 Unit tests with node:test
 ```
 
 Run the tests (Node.js 22 or later, no dependencies):

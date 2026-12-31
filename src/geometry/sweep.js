@@ -8,7 +8,7 @@
 // - one band per run of segments between two corners (or ends): the right
 //   edge forwards, then the left edge backwards,
 // - one shape per corner (the join) and per end (the cap), from the method.
-// Overlaps are not removed; fontmake / fontra-workflow do that after the CLI.
+// Overlaps are not removed; exporting the font does that where it is needed.
 // whole.js makes one outline of the same parts, for building in the editor.
 //
 // Every contour is built counter-clockwise (in a y-up coordinate system), so
