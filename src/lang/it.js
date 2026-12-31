@@ -71,6 +71,10 @@ export const strings = {
   "build.restoreGlyph": "Torna alle linee centrali",
   "build.font": "Converti tutti i glifi",
   "build.restoreFont": "Riporta tutti alle linee centrali",
+  "build.askRestoreFont":
+    "Tornare alle linee centrali in tutti i glifi? I contorni ottenuti dalla conversione verranno rimossi. I glifi con contorni modificati a mano restano come sono.",
+  "build.continue": "Continua",
+  "build.cancel": "Annulla",
   "build.stop": "Interrompi",
   "build.progress": "Glifo {0} di {1}",
   "build.done": "Glifi convertiti: {0}",

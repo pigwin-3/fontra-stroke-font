@@ -4,6 +4,10 @@ Each section can be pasted as the notes of the matching GitHub release.
 
 ## Unreleased
 
+### Changed
+
+- **All back to centerlines** asks before it changes the glyphs
+
 ### Removed
 
 - The command-line tool (`npx … expand`). **Build outlines** in the panel does its work in Fontra, without Node.js

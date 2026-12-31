@@ -72,6 +72,10 @@ export const strings = {
   "build.restoreGlyph": "Zurück zu Mittellinien",
   "build.font": "Alle Glyphen umwandeln",
   "build.restoreFont": "Alle zurück zu Mittellinien",
+  "build.askRestoreFont":
+    "In allen Glyphen zu den Mittellinien zurückkehren? Die daraus erzeugten Konturen werden entfernt. Glyphen, deren Konturen von Hand geändert wurden, bleiben unverändert.",
+  "build.continue": "Fortfahren",
+  "build.cancel": "Abbrechen",
   "build.stop": "Stopp",
   "build.progress": "Glyphe {0} von {1}",
   "build.done": "Umgewandelte Glyphen: {0}",

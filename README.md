@@ -76,7 +76,7 @@ Fonts are made of outlines, so turn the strokes into outlines before you export.
 | **Build this glyph**        | Replaces the centerlines of the glyph with the outlines of their strokes, in all its sources |
 | **Build all glyphs**        | The same for every glyph of the font                                                         |
 | **Back to centerlines**     | Brings the centerlines of the glyph back, so that you can edit them                          |
-| **All back to centerlines** | The same for every glyph                                                                     |
+| **All back to centerlines** | The same for every glyph, after asking                                                       |
 
 Then export the font like any other (in Fontra Pak: **File → Export as**).
 

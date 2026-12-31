@@ -71,6 +71,10 @@ export const strings = {
   "build.restoreGlyph": "Terug naar middellijnen",
   "build.font": "Alle glyphs omzetten",
   "build.restoreFont": "Alle terug naar middellijnen",
+  "build.askRestoreFont":
+    "In alle glyphs teruggaan naar de middellijnen? De omgezette contouren worden verwijderd. Glyphs waarvan de contouren met de hand zijn gewijzigd, blijven zoals ze zijn.",
+  "build.continue": "Doorgaan",
+  "build.cancel": "Annuleren",
   "build.stop": "Stoppen",
   "build.progress": "Glyph {0} van {1}",
   "build.done": "Omgezette glyphs: {0}",

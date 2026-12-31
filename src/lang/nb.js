@@ -71,6 +71,10 @@ export const strings = {
   "build.restoreGlyph": "Tilbake til midtlinjer",
   "build.font": "Bygg alle glyfer",
   "build.restoreFont": "Alle tilbake til midtlinjer",
+  "build.askRestoreFont":
+    "Gå tilbake til midtlinjer i alle glyfer? De bygde omrissene fjernes. Glyfer der omrissene er endret for hånd, beholdes som de er.",
+  "build.continue": "Fortsett",
+  "build.cancel": "Avbryt",
   "build.stop": "Stopp",
   "build.progress": "Glyf {0} av {1}",
   "build.done": "Bygde glyfer: {0}",

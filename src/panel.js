@@ -316,16 +316,14 @@ export function definePanelElement() {
       );
 
       this._builtNote = el("div", { class: "note" });
+      const button = (onclick, label) =>
+        el("button", { type: "button", onclick }, t(label));
       const buildButton = (action, allGlyphs, label) =>
-        el(
-          "button",
-          { type: "button", onclick: () => this._build(action, { allGlyphs }) },
-          t(label)
-        );
+        button(() => this._build(action, { allGlyphs }), label);
       this._buildButton = buildButton("build", false, "build.glyph");
       this._restoreButton = buildButton("restore", false, "build.restoreGlyph");
       this._buildAllButton = buildButton("build", true, "build.font");
-      this._restoreAllButton = buildButton("restore", true, "build.restoreFont");
+      this._restoreAllButton = button(() => this._askRestoreAll(), "build.restoreFont");
       this._progress = el("span", { class: "progress" });
       this._progressRow = el(
         "div",
@@ -611,6 +609,37 @@ export function definePanelElement() {
         ...lines.map((line) => el("div", { class: "note" }, line))
       );
       this._reportedGlyph = glyphName;
+    }
+
+    // Going back in all glyphs is many changes, each with an undo step of its
+    // own, so ask first
+    _askRestoreAll() {
+      if (this._isBuilding) {
+        return;
+      }
+      this._showReport([t("build.askRestoreFont")]);
+      const cancelButton = el(
+        "button",
+        {
+          type: "button",
+          onclick: () => {
+            this._showReport([]);
+            this._syncBuild();
+          },
+        },
+        t("build.cancel")
+      );
+      const continueButton = el(
+        "button",
+        { type: "button", onclick: () => this._build("restore", { allGlyphs: true }) },
+        t("build.continue")
+      );
+      this._report.append(
+        el("div", { class: "buttons" }, continueButton, cancelButton)
+      );
+      this._syncBuild();
+      // Also scrolls the question into view
+      cancelButton.focus();
     }
 
     // Build the strokes of the glyph or of all glyphs, or go back to their

@@ -146,6 +146,21 @@ test("outlines changed by hand are replaced only when asked to", async () => {
   assert.equal(pathOf(editor.glyphs.a).coordinates[0], x);
 });
 
+test("going back in all glyphs leaves outlines changed by hand", async () => {
+  const editor = new FakeEditor({
+    a: glyphOf({ contours: [stem] }),
+    b: glyphOf({ contours: [stem] }),
+  });
+  await editor.run("build");
+  const path = pathOf(editor.glyphs.a);
+  path.coordinates[0] += 9;
+  const coordinates = [...path.coordinates];
+  assert.deepEqual(filled(await editor.run("restore")), { done: ["b"], edited: ["a"] });
+  assert.deepEqual([...pathOf(editor.glyphs.a).coordinates], coordinates);
+  assert.ok(isBuilt(editor.glyphs.a));
+  assert.deepEqual(pathOf(editor.glyphs.b).getUnpackedContour(0), stem);
+});
+
 test("a glyph that changes while its outlines are made is planned again", async () => {
   const editor = new FakeEditor({ a: glyphOf({ contours: [stem] }) });
   let changes = 1;

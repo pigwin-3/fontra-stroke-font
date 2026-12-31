@@ -71,6 +71,10 @@ export const strings = {
   "build.restoreGlyph": "Back to centerlines",
   "build.font": "Build all glyphs",
   "build.restoreFont": "All back to centerlines",
+  "build.askRestoreFont":
+    "Go back to centerlines in all glyphs? Their built outlines are removed. Glyphs whose outlines were changed by hand are left as they are.",
+  "build.continue": "Continue",
+  "build.cancel": "Cancel",
   "build.stop": "Stop",
   "build.progress": "Glyph {0} of {1}",
   "build.done": "Glyphs built: {0}",

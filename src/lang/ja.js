@@ -71,6 +71,10 @@ export const strings = {
   "build.restoreGlyph": "中心線に戻す",
   "build.font": "全グリフを輪郭にする",
   "build.restoreFont": "全グリフを中心線に戻す",
+  "build.askRestoreFont":
+    "すべてのグリフを中心線に戻しますか?変換した輪郭は削除されます。輪郭が手で直されているグリフは、そのまま残ります。",
+  "build.continue": "続ける",
+  "build.cancel": "キャンセル",
   "build.stop": "中止",
   "build.progress": "グリフ {0} / {1}",
   "build.done": "輪郭にしたグリフ: {0}",

@@ -5,7 +5,7 @@ A font is made of outlines, so the strokes have to be turned into outlines befor
 Open the **Stroke font** panel. Under **Build outlines**:
 
 - **Build this glyph** and **Build all glyphs** replace the centerlines with the outlines of their strokes, in every source. Closed contours that are outlines already stay as they are, and so do components: a glyph made of components needs the glyphs of its components built
-- **Back to centerlines** and **All back to centerlines** put the centerlines back exactly as they were
+- **Back to centerlines** and **All back to centerlines** put the centerlines back exactly as they were. **All back to centerlines** asks first
 
 Then export the font as any other, for example in Fontra Pak with **File → Export as**.
 

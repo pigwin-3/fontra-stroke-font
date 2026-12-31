@@ -71,6 +71,10 @@ export const strings = {
   "build.restoreGlyph": "Voltar às linhas centrais",
   "build.font": "Converter todos os glifos",
   "build.restoreFont": "Voltar todos às linhas centrais",
+  "build.askRestoreFont":
+    "Voltar às linhas centrais em todos os glifos? Os contornos convertidos serão removidos. Os glifos cujos contornos foram alterados à mão ficam como estão.",
+  "build.continue": "Continuar",
+  "build.cancel": "Cancelar",
   "build.stop": "Parar",
   "build.progress": "Glifo {0} de {1}",
   "build.done": "Glifos convertidos: {0}",

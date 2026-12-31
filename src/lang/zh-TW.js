@@ -69,6 +69,10 @@ export const strings = {
   "build.restoreGlyph": "恢復中心線",
   "build.font": "產生所有字符的輪廓",
   "build.restoreFont": "恢復所有中心線",
+  "build.askRestoreFont":
+    "要恢復所有字符的中心線嗎?產生的輪廓將被刪除。輪廓經過手動修改的字符保持不變。",
+  "build.continue": "繼續",
+  "build.cancel": "取消",
   "build.stop": "停止",
   "build.progress": "字符 {0} / {1}",
   "build.done": "已產生輪廓的字符: {0}",
